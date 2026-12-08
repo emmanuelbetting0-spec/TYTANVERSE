@@ -309,6 +309,437 @@ main{width:calc(100% - 22px)}
 .whatsapp-notification-dot[hidden]{
   display:none;
   }
+  
+/* ==========================================
+   TYTANVERSE — PREMIUM DASHBOARD REDESIGN
+   ========================================== */
+
+:root{
+  --bg:#05040a;
+  --panel:rgba(17,12,27,.82);
+  --line:rgba(190,130,255,.20);
+  --purple:#b66cff;
+  --bright:#e0bdff;
+  --red:#e13b83;
+  --text:#faf6ff;
+  --muted:#a99db9;
+  --green:#25d366;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  background:
+    radial-gradient(ellipse at 12% 15%,rgba(120,45,190,.17),transparent 36%),
+    radial-gradient(ellipse at 90% 45%,rgba(190,35,105,.11),transparent 35%),
+    linear-gradient(145deg,#05040a,#0b0713 55%,#05040a)!important;
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  opacity:.16;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+
+body>*{
+  position:relative;
+  z-index:1;
+}
+
+/* TOP NAVIGATION */
+
+.topbar{
+  position:sticky!important;
+  top:0;
+  z-index:100!important;
+  background:rgba(5,4,10,.88)!important;
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  border-bottom:1px solid rgba(182,108,255,.17)!important;
+  box-shadow:0 8px 35px rgba(0,0,0,.35);
+}
+
+.logo{
+  letter-spacing:3px!important;
+  font-weight:900!important;
+  background:linear-gradient(110deg,#fff,#d5a8ff 48%,#e13b83);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent!important;
+  text-shadow:0 0 25px rgba(182,108,255,.18);
+}
+
+.topbar a,
+.icon-button{
+  transition:.25s ease;
+}
+
+.topbar a:hover,
+.icon-button:hover{
+  color:#e0bdff!important;
+  filter:drop-shadow(0 0 9px rgba(182,108,255,.7));
+  transform:translateY(-2px);
+}
+
+/* CINEMATIC HERO */
+
+.hero{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:290px;
+  padding:36px 26px!important;
+  margin:20px 0!important;
+  border:1px solid rgba(205,155,255,.25)!important;
+  border-radius:25px!important;
+  background:
+    linear-gradient(100deg,rgba(5,4,12,.97),rgba(10,5,20,.77) 52%,rgba(17,5,20,.43)),
+    url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=85") center 48%/cover!important;
+  box-shadow:
+    0 20px 65px rgba(0,0,0,.45),
+    inset 0 0 65px rgba(130,60,190,.12);
+}
+
+.hero::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:240px;
+  height:240px;
+  right:-80px;
+  bottom:-120px;
+  border-radius:50%;
+  background:rgba(183,91,255,.3);
+  filter:blur(75px);
+}
+
+.hero h1{
+  font-size:clamp(32px,7vw,58px)!important;
+  line-height:1.08!important;
+  letter-spacing:-2px!important;
+  font-weight:900!important;
+  text-shadow:0 5px 25px rgba(0,0,0,.5);
+}
+
+.hero p{
+  color:#d4c5e5!important;
+  line-height:1.7;
+}
+
+.hero strong,
+.hero .highlight{
+  color:#d5a8ff!important;
+}
+
+/* GENERAL SURFACES */
+
+.panel,
+.composer,
+.stories-panel,
+.story-creator,
+.community-shortcut,
+.whatsapp-shortcut{
+  background:linear-gradient(145deg,rgba(22,15,35,.94),rgba(10,8,17,.96))!important;
+  border:1px solid var(--line)!important;
+  border-radius:19px!important;
+  box-shadow:0 12px 38px rgba(0,0,0,.27);
+  backdrop-filter:blur(14px);
+}
+
+.panel,
+.composer,
+.stories-panel{
+  padding:18px!important;
+}
+
+.panel h2,
+.panel h3,
+.composer h2,
+.stories-panel h2{
+  letter-spacing:.5px;
+}
+
+/* STORIES */
+
+#storiesList{
+  gap:15px!important;
+  padding:12px 2px 16px!important;
+}
+
+.story-item,
+.story-card,
+.story{
+  transition:transform .25s ease,filter .25s ease;
+}
+
+.story-item:hover,
+.story-card:hover,
+.story:hover{
+  transform:translateY(-4px);
+  filter:brightness(1.12);
+}
+
+#storiesList img{
+  border:2px solid var(--purple);
+  box-shadow:0 0 17px rgba(182,108,255,.22);
+}
+
+/* COMPOSER */
+
+#postText,
+textarea,
+input[type="text"],
+input[type="email"],
+input[type="password"]{
+  background:rgba(5,4,11,.72)!important;
+  color:var(--text)!important;
+  border:1px solid rgba(182,108,255,.23)!important;
+  border-radius:13px!important;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+
+#postText:focus,
+textarea:focus,
+input:focus{
+  border-color:var(--purple)!important;
+  box-shadow:0 0 0 3px rgba(182,108,255,.10),0 0 20px rgba(182,108,255,.10);
+}
+
+#postText{
+  min-height:105px;
+  resize:vertical;
+  padding:15px!important;
+}
+
+/* BUTTONS */
+
+button,
+.button,
+.action-button{
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+
+button:not(:disabled){
+  cursor:pointer;
+}
+
+button:not(:disabled):hover{
+  filter:brightness(1.12);
+  transform:translateY(-2px);
+}
+
+button:active{
+  transform:translateY(1px) scale(.98);
+}
+
+#publishButton{
+  background:linear-gradient(135deg,#d5a8ff,#9844e8 55%,#7026b9)!important;
+  color:white!important;
+  border:1px solid rgba(255,255,255,.25)!important;
+  border-radius:12px!important;
+  font-weight:800!important;
+  box-shadow:0 5px 0 #55218c,0 10px 25px rgba(140,65,220,.25);
+}
+
+#publishButton:active{
+  box-shadow:0 2px 0 #55218c;
+  transform:translateY(3px);
+}
+
+/* POST FEED */
+
+#feed{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+.post{
+  background:linear-gradient(145deg,rgba(20,14,31,.97),rgba(8,7,14,.98))!important;
+  border:1px solid rgba(182,108,255,.18)!important;
+  border-radius:19px!important;
+  overflow:hidden;
+  box-shadow:0 15px 40px rgba(0,0,0,.3);
+  transition:border-color .25s,transform .25s;
+}
+
+.post:hover{
+  border-color:rgba(182,108,255,.4)!important;
+  transform:translateY(-2px);
+}
+
+.post img,
+.post video{
+  max-width:100%;
+}
+
+.post button{
+  border-radius:10px;
+}
+
+/* MEDIA EDITOR */
+
+#mediaEditor,
+#cropStudio{
+  border:1px solid rgba(182,108,255,.22);
+  border-radius:16px;
+  background:rgba(8,6,15,.8);
+  padding:12px;
+}
+
+#cropFrame{
+  border-radius:12px;
+  overflow:hidden;
+  border:1px solid rgba(182,108,255,.4);
+}
+
+/* SHORTCUTS */
+
+.community-shortcut,
+.whatsapp-shortcut{
+  transition:.25s ease;
+}
+
+.community-shortcut:hover,
+.whatsapp-shortcut:hover{
+  border-color:rgba(182,108,255,.55)!important;
+  box-shadow:0 12px 35px rgba(145,70,220,.13);
+  transform:translateY(-3px);
+}
+
+.whatsapp-shortcut{
+  border-color:rgba(37,211,102,.2)!important;
+}
+
+/* NOTIFICATION INDICATORS */
+
+#messagesNotificationDot,
+#whatsappNotificationDot,
+#notificationCount,
+#communityNotificationCount{
+  box-shadow:0 0 12px currentColor;
+}
+
+#messagesNotificationDot,
+#whatsappNotificationDot{
+  animation:notificationPulse 2s infinite;
+}
+
+@keyframes notificationPulse{
+  0%,100%{opacity:1}
+  50%{opacity:.55}
+}
+
+/* STORY VIEWER AND MODALS */
+
+.modal,
+.story-viewer,
+#storyViewer{
+  backdrop-filter:blur(20px);
+}
+
+.modal-content,
+.modal-box{
+  background:#100b1b!important;
+  border:1px solid rgba(182,108,255,.3)!important;
+  border-radius:20px!important;
+  box-shadow:0 25px 80px rgba(0,0,0,.7);
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav{
+  background:rgba(7,5,13,.94)!important;
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  border-top:1px solid rgba(182,108,255,.2)!important;
+  box-shadow:0 -10px 35px rgba(0,0,0,.35);
+}
+
+.bottom-nav a,
+.bottom-nav button{
+  transition:.2s ease;
+}
+
+.bottom-nav a:hover,
+.bottom-nav button:hover{
+  color:#d5a8ff!important;
+  filter:drop-shadow(0 0 8px rgba(182,108,255,.6));
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar{
+  width:6px;
+}
+
+::-webkit-scrollbar-track{
+  background:#07050d;
+}
+
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(#b66cff,#e13b83);
+  border-radius:20px;
+}
+
+/* MOBILE POLISH */
+
+@media(max-width:600px){
+  .hero{
+    min-height:245px;
+    padding:27px 19px!important;
+    border-radius:19px!important;
+    background-position:58% center!important;
+  }
+
+  .hero h1{
+    font-size:35px!important;
+  }
+
+  .panel,
+  .composer,
+  .stories-panel{
+    padding:14px!important;
+    border-radius:16px!important;
+  }
+
+  #feed{
+    gap:14px;
+  }
+
+  .post{
+    border-radius:15px!important;
+  }
+
+  .topbar{
+    padding-left:12px;
+    padding-right:12px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,
+  *::before,
+  *::after{
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
+
 </style>
 </head>
 
