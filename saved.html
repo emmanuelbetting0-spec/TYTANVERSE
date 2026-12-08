@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08080c">
+<title>TYTANVERSE SAVED</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  background:#08080c;
+  color:#f5f3ff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  padding-bottom:85px;
+}
+
+header{
+  padding:22px 18px;
+  border-bottom:1px solid rgba(168,85,247,.2);
+  background:#0b0a10;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.logo{
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+
+.logo span{
+  color:#c084fc;
+}
+
+.subtitle{
+  color:#888;
+  font-size:11px;
+  margin-top:6px;
+  letter-spacing:2px;
+}
+
+.tabs{
+  display:flex;
+  gap:10px;
+  padding:20px 16px;
+}
+
+.tab{
+  flex:1;
+  padding:13px;
+  border-radius:12px;
+  border:1px solid #292333;
+  background:#111018;
+  color:#aaa;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.tab.active{
+  color:#fff;
+  border-color:#a855f7;
+  background:linear-gradient(135deg,#35104e,#17101f);
+  box-shadow:0 0 13px rgba(168,85,247,.2);
+}
+
+#savedList{
+  padding:0 15px 20px;
+  display:grid;
+  grid-template-columns:1fr;
+  gap:20px;
+  max-width:650px;
+  margin:auto;
+}
+
+.saved-card{
+  background:#111018;
+  border:1px solid rgba(168,85,247,.25);
+  border-radius:17px;
+  overflow:hidden;
+  box-shadow:0 5px 20px rgba(0,0,0,.3);
+}
+
+.saved-video{
+  width:100%;
+  max-height:500px;
+  aspect-ratio:9/16;
+  object-fit:contain;
+  display:block;
+  background:#000;
+}
+
+.video-info{
+  padding:15px;
+}
+
+.creator{
+  color:#c084fc;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:9px;
+}
+
+.caption{
+  color:#eee;
+  font-size:14px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.card-actions{
+  padding:0 15px 15px;
+  display:flex;
+  justify-content:flex-end;
+}
+
+.remove-btn{
+  border:1px solid rgba(255,69,107,.45);
+  background:rgba(70,10,30,.35);
+  color:#ff718d;
+  border-radius:10px;
+  padding:10px 14px;
+  font-weight:bold;
+}
+
+.empty-state{
+  text-align:center;
+  padding:65px 20px;
+  color:#999;
+  line-height:1.8;
+}
+
+.empty-icon{
+  font-size:42px;
+  margin-bottom:12px;
+}
+
+.empty-state strong{
+  display:block;
+  color:#d8b4fe;
+  font-size:16px;
+  margin-bottom:5px;
+}
+
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  display:flex;
+  justify-content:space-around;
+  padding:14px 5px;
+  background:rgba(9,8,14,.97);
+  border-top:1px solid rgba(168,85,247,.25);
+  z-index:20;
+}
+
+nav a{
+  text-decoration:none;
+  color:#999;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:.5px;
+}
+
+nav a.active{
+  color:#c084fc;
+  text-shadow:0 0 10px #a855f7;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">TYTANVERSE <span>SAVED</span></div>
+  <div class="subtitle">YOUR PERSONAL COLLECTION</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" id="videosTab">VIDEOS</button>
+  <button class="tab" id="audioTab">AUDIO</button>
+</div>
+
+<div id="savedList">
+  <div class="empty-state">Loading your collection...</div>
+</div>
+
+<nav>
+  <a href="dashboard.html">HOME</a>
+  <a href="explore.html">EXPLORE</a>
+  <a href="videos.html">STREAM</a>
+  <a href="saved.html" class="active">SAVED</a>
+  <a href="profile.html">PROFILE</a>
+</nav>
+
+<script>
+const savedList = document.getElementById("savedList");
+const videosTab = document.getElementById("videosTab");
+const audioTab = document.getElementById("audioTab");
+
+function showEmpty(title,message){
+  savedList.innerHTML = "";
+
+  const empty = document.createElement("div");
+  empty.className = "empty-state";
+
+  const icon = document.createElement("div");
+  icon.className = "empty-icon";
+  icon.textContent = "✦";
+
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+
+  const description = document.createElement("div");
+  description.textContent = message;
+
+  empty.append(icon,heading,description);
+  savedList.appendChild(empty);
+}
+
+function setActiveTab(activeTab){
+  videosTab.classList.remove("active");
+  audioTab.classList.remove("active");
+  activeTab.classList.add("active");
+}
+
+async function loadSavedVideos(){
+
+  savedList.innerHTML =
+    '<div class="empty-state">Loading saved videos...</div>';
+
+  try{
+
+    const {data:{user},error:userError} =
+      await supabaseClient.auth.getUser();
+
+    if(userError) throw userError;
+
+    if(!user){
+      showEmpty(
+        "LOGIN REQUIRED",
+        "Please log in to view your saved videos."
+      );
+      return;
+    }
+
+    const {data:saves,error:savesError} =
+      await supabaseClient
+        .from("video_saves")
+        .select("video_id")
+        .eq("user_id",user.id);
+
+    if(savesError) throw savesError;
+
+    const videoIds = (saves || [])
+      .map(item => item.video_id)
+      .filter(Boolean);
+
+    if(videoIds.length === 0){
+      showEmpty(
+        "YOUR COLLECTION IS EMPTY",
+        "Videos you save from TYTANVERSE STREAM will appear here."
+      );
+      return;
+    }
+
+    const {data:videos,error:videosError} =
+      await supabaseClient
+        .from("videos")
+        .select("id,user_id,video_path,caption,created_at")
+        .in("id",videoIds)
+        .order("created_at",{ascending:false});
+
+    if(videosError) throw videosError;
+
+    if(!videos || videos.length === 0){
+      showEmpty(
+        "NO VIDEOS AVAILABLE",
+        "Your saved videos are currently unavailable."
+      );
+      return;
+    }
+
+    const userIds = [
+      ...new Set(videos.map(video => video.user_id))
+    ];
+
+    const {data:profiles,error:profileError} =
+      await supabaseClient
+        .from("profiles")
+        .select("id,username")
+        .in("id",userIds);
+
+    if(profileError) throw profileError;
+
+    const profileMap = {};
+
+    (profiles || []).forEach(profile => {
+      profileMap[profile.id] = profile;
+    });
+
+    savedList.innerHTML = "";
+
+    for(const video of videos){
+
+      const {data:signedData,error:signedError} =
+        await supabaseClient.storage
+          .from("stream-videos")
+          .createSignedUrl(video.video_path,3600);
+
+      if(signedError){
+        console.error("VIDEO URL ERROR:",signedError);
+        continue;
+      }
+
+      const card = document.createElement("div");
+      card.className = "saved-card";
+
+      const player = document.createElement("video");
+      player.className = "saved-video";
+      player.src = signedData.signedUrl;
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = "metadata";
+
+      const info = document.createElement("div");
+      info.className = "video-info";
+
+      const creator = document.createElement("div");
+      creator.className = "creator";
+
+      const profile = profileMap[video.user_id];
+
+      creator.textContent =
+        "@" + (profile?.username || "TYTANVERSE MEMBER");
+
+      const caption = document.createElement("div");
+      caption.className = "caption";
+      caption.textContent = video.caption || "";
+
+      info.append(creator,caption);
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const removeButton = document.createElement("button");
+      removeButton.className = "remove-btn";
+      removeButton.textContent = "REMOVE FROM SAVED";
+
+      removeButton.addEventListener("click",async function(){
+
+        if(!confirm("Remove this video from your saved collection?")){
+          return;
+        }
+
+        removeButton.disabled = true;
+        removeButton.textContent = "REMOVING...";
+
+        try{
+
+          const {error:deleteError} =
+            await supabaseClient
+              .from("video_saves")
+              .delete()
+              .eq("video_id",video.id)
+              .eq("user_id",user.id);
+
+          if(deleteError) throw deleteError;
+
+          card.remove();
+
+          if(savedList.querySelectorAll(".saved-card").length === 0){
+            showEmpty(
+              "YOUR COLLECTION IS EMPTY",
+              "Videos you save from TYTANVERSE STREAM will appear here."
+            );
+          }
+
+        }catch(error){
+
+          alert("REMOVE ERROR: " + error.message);
+          removeButton.disabled = false;
+          removeButton.textContent = "REMOVE FROM SAVED";
+
+        }
+
+      });
+
+      actions.appendChild(removeButton);
+      card.append(player,info,actions);
+      savedList.appendChild(card);
+    }
+
+    if(savedList.querySelectorAll(".saved-card").length === 0){
+      showEmpty(
+        "VIDEOS COULD NOT LOAD",
+        "Please try again later."
+      );
+    }
+
+  }catch(error){
+
+    console.error("SAVED VIDEOS ERROR:",error);
+
+    showEmpty(
+      "COLLECTION ERROR",
+      error.message || "Could not load your saved videos."
+    );
+
+  }
+}
+
+videosTab.addEventListener("click",function(){
+  setActiveTab(videosTab);
+  loadSavedVideos();
+});
+
+audioTab.addEventListener("click",function(){
+  setActiveTab(audioTab);
+
+  showEmpty(
+    "SAVED AUDIO",
+    "Your saved audio collection will appear here when audio saving is added."
+  );
+});
+
+loadSavedVideos();
+</script>
+
+</body>
+</html>

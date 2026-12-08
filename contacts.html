@@ -1,0 +1,673 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090f">
+<title>TYTANVERSE WhatsApp Contacts</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#08090f;
+  --panel:#12131d;
+  --purple:#a855f7;
+  --red:#ff3158;
+  --green:#25d366;
+  --text:#f5f3fa;
+  --muted:#9293a5;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:15px 16px;
+  background:#0d0e17;
+  border-bottom:1px solid #292638;
+}
+
+.back{
+  width:40px;
+  height:40px;
+  border:1px solid #393044;
+  border-radius:12px;
+  background:#171522;
+  color:white;
+  font-size:24px;
+  cursor:pointer;
+}
+
+.header-info{flex:1}
+
+header h1{
+  font-size:17px;
+  margin:0;
+}
+
+header small{
+  display:block;
+  margin-top:4px;
+  color:var(--green);
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+main{
+  max-width:600px;
+  margin:auto;
+  padding:19px 16px 50px;
+}
+
+.intro{
+  padding:21px;
+  border:1px solid #30243f;
+  border-radius:17px;
+  background:linear-gradient(145deg,#171321,#10131b);
+  margin-bottom:22px;
+}
+
+.intro-icon{font-size:30px;margin-bottom:12px}
+
+.intro h2{font-size:19px;margin:0 0 9px}
+
+.intro p{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin:0;
+}
+
+.import-button{
+  width:100%;
+  padding:16px;
+  border:0;
+  border-radius:13px;
+  color:white;
+  font-weight:bold;
+  font-size:13px;
+  background:linear-gradient(110deg,#a855f7,#ff3158);
+  cursor:pointer;
+}
+
+.import-button:disabled{opacity:.6}
+
+.note{
+  color:#89899b;
+  font-size:11px;
+  line-height:1.6;
+  text-align:center;
+  margin:12px 5px 25px;
+}
+
+.section{
+  color:#c084fc;
+  font-size:11px;
+  letter-spacing:1px;
+  margin:24px 0 12px;
+}
+
+.search{
+  width:100%;
+  padding:15px;
+  border-radius:12px;
+  border:1px solid #333044;
+  background:var(--panel);
+  color:white;
+  outline:none;
+  font-size:14px;
+}
+
+.search:focus{border-color:var(--purple)}
+
+.search-button{
+  width:100%;
+  padding:14px;
+  margin-top:10px;
+  border:1px solid #70429a;
+  border-radius:12px;
+  background:#21152e;
+  color:#d9b5ff;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+#status{
+  color:var(--muted);
+  font-size:12px;
+  text-align:center;
+  line-height:1.7;
+  margin:20px 0;
+}
+
+.contact-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-top:15px;
+}
+
+.contact{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px;
+  background:var(--panel);
+  border:1px solid #282638;
+  border-radius:13px;
+}
+
+.avatar{
+  width:45px;
+  height:45px;
+  flex-shrink:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#292039;
+  color:#d8b5ff;
+  font-size:18px;
+  overflow:hidden;
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.contact-info{flex:1;min-width:0}
+
+.contact-info strong{
+  display:block;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.contact-info small{
+  display:block;
+  color:var(--green);
+  font-size:10px;
+  margin-top:5px;
+}
+
+.message-button{
+  flex-shrink:0;
+  padding:10px 12px;
+  border:0;
+  border-radius:10px;
+  background:linear-gradient(110deg,#a855f7,#ff3158);
+  color:white;
+  font-size:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.message-button:disabled{opacity:.6}
+
+.empty{
+  text-align:center;
+  padding:35px 15px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+
+.hidden{display:none!important}
+</style>
+</head>
+
+<body>
+
+<header>
+  <button class="back" onclick="location.href='whatsapp.html'">‹</button>
+
+  <div class="header-info">
+    <h1>Contacts</h1>
+    <small>TYTANVERSE WHATSAPP</small>
+  </div>
+</header>
+
+<main>
+
+  <div class="intro">
+    <div class="intro-icon">♧</div>
+    <h2>Find your people</h2>
+    <p>
+      Select contacts from your phone and discover which
+      people are already using TYTANVERSE WhatsApp.
+    </p>
+  </div>
+
+  <button class="import-button"
+    id="importButton"
+    onclick="pickPhoneContacts()">
+    ＋ SELECT PHONE CONTACTS
+  </button>
+
+  <p class="note">
+    Your permission is required. Only selected phone numbers
+    are checked. Your phone contacts are not uploaded.
+  </p>
+
+  <div class="section">SEARCH BY PHONE NUMBER</div>
+
+  <input
+    class="search"
+    id="phoneSearch"
+    type="tel"
+    placeholder="Example: +255712345678"
+  >
+
+  <button class="search-button"
+    id="searchButton"
+    onclick="searchPhoneNumber()">
+    FIND ON TYTANVERSE
+  </button>
+
+  <div id="status">
+    Select phone contacts or search for a number to find people.
+  </div>
+
+  <div class="section hidden" id="resultsTitle">
+    TYTANVERSE MEMBERS
+  </div>
+
+  <div class="contact-list" id="contactList"></div>
+
+</main>
+
+<script>
+const db = window.supabaseClient;
+
+let currentUserId = null;
+let isSearching = false;
+
+function showStatus(message){
+  document.getElementById("status").textContent = message;
+}
+
+function normalizePhone(phone){
+
+  let number = String(phone || "")
+    .replace(/[^\d+]/g,"")
+    .trim();
+
+  // Convert Tanzanian local format to international format
+  if(/^0[67]\d{8}$/.test(number)){
+    number = "+255" + number.substring(1);
+  }
+
+  // Convert 255... format to +255...
+  if(/^255[67]\d{8}$/.test(number)){
+    number = "+" + number;
+  }
+
+  return number;
+}
+
+function renderContact(user){
+
+  const list = document.getElementById("contactList");
+
+  if(document.getElementById("result-" + user.user_id)){
+    return;
+  }
+
+  const item = document.createElement("div");
+  item.className = "contact";
+  item.id = "result-" + user.user_id;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+
+  if(user.avatar_url){
+    const img = document.createElement("img");
+    img.src = user.avatar_url;
+    img.alt = "";
+    img.onerror = () => {
+      avatar.textContent = "◎";
+    };
+    avatar.appendChild(img);
+  }else{
+    avatar.textContent = "◎";
+  }
+
+  const info = document.createElement("div");
+  info.className = "contact-info";
+
+  const username = document.createElement("strong");
+  username.textContent = user.username || "TYTANVERSE member";
+
+  const label = document.createElement("small");
+  label.textContent = "✓ ON TYTANVERSE";
+
+  info.appendChild(username);
+  info.appendChild(label);
+
+  const messageButton = document.createElement("button");
+  messageButton.className = "message-button";
+  messageButton.textContent = "MESSAGE";
+
+  messageButton.onclick = () => {
+    openWhatsAppChat(user.user_id, messageButton);
+  };
+
+  item.appendChild(avatar);
+  item.appendChild(info);
+  item.appendChild(messageButton);
+
+  list.appendChild(item);
+
+  document.getElementById("resultsTitle").classList.remove("hidden");
+}
+
+async function findContact(phone){
+
+  const cleanPhone = normalizePhone(phone);
+
+  if(!cleanPhone){
+    return {found:false};
+  }
+
+  const {data,error} = await db.rpc(
+    "find_whatsapp_contact",
+    {
+      search_phone:cleanPhone
+    }
+  );
+
+  if(error){
+    console.error("Contact lookup error:",error);
+    throw error;
+  }
+
+  const user = Array.isArray(data) ? data[0] : data;
+
+  if(!user || !user.user_id){
+    return {found:false};
+  }
+
+  if(user.user_id === currentUserId){
+    return {found:false,self:true};
+  }
+
+  renderContact(user);
+
+  return {found:true};
+}
+
+async function openWhatsAppChat(targetUserId,button){
+
+  if(!targetUserId || targetUserId === currentUserId){
+    showStatus("Invalid WhatsApp contact.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "OPENING...";
+
+  showStatus("Opening private conversation...");
+
+  try{
+
+    const {data,error} = await db.rpc(
+      "create_whatsapp_conversation",
+      {
+        target_user_id:targetUserId
+      }
+    );
+
+    if(error) throw error;
+
+    const conversationId = data;
+
+    if(!conversationId){
+      throw new Error("Conversation could not be created.");
+    }
+
+    location.href =
+      "chat.html?conversation=" +
+      encodeURIComponent(conversationId) +
+      "&user=" +
+      encodeURIComponent(targetUserId);
+
+  }catch(error){
+
+    console.error("WhatsApp conversation error:",error);
+
+    showStatus(
+      error.message || "Unable to open this conversation. Please try again."
+    );
+
+    button.disabled = false;
+    button.textContent = "MESSAGE";
+
+  }
+}
+
+async function searchPhoneNumber(){
+
+  if(isSearching) return;
+
+  const phone = document.getElementById("phoneSearch").value.trim();
+
+  if(!phone){
+    showStatus("Enter a phone number first.");
+    return;
+  }
+
+  isSearching = true;
+
+  const button = document.getElementById("searchButton");
+  button.disabled = true;
+  button.textContent = "SEARCHING...";
+
+  showStatus("Searching TYTANVERSE...");
+
+  try{
+
+    const result = await findContact(phone);
+
+    if(result.found){
+      showStatus("We found a TYTANVERSE member! Tap MESSAGE to chat.");
+    }else{
+      showStatus(
+        result.self
+          ? "That is your own phone number."
+          : "No TYTANVERSE account was found for that number."
+      );
+    }
+
+  }catch(error){
+
+    console.error(error);
+    showStatus("Unable to search contacts. Please try again.");
+
+  }finally{
+
+    isSearching = false;
+    button.disabled = false;
+    button.textContent = "FIND ON TYTANVERSE";
+
+  }
+}
+
+async function pickPhoneContacts(){
+
+  if(!navigator.contacts || !navigator.contacts.select){
+
+    showStatus(
+      "Your browser does not support the Android Contact Picker. " +
+      "Try Chrome on Android, or search using a phone number below."
+    );
+
+    return;
+  }
+
+  const button = document.getElementById("importButton");
+
+  try{
+
+    button.disabled = true;
+    button.textContent = "OPENING CONTACTS...";
+
+    const contacts = await navigator.contacts.select(
+      ["name","tel"],
+      {multiple:true}
+    );
+
+    if(!contacts || contacts.length === 0){
+      showStatus("No contacts were selected.");
+      return;
+    }
+
+    showStatus("Checking your selected contacts...");
+
+    let found = 0;
+    let checked = 0;
+
+    const numbers = [];
+
+    for(const contact of contacts){
+
+      for(const number of (contact.tel || [])){
+
+        const phone = normalizePhone(number);
+
+        if(phone && !numbers.includes(phone)){
+          numbers.push(phone);
+        }
+      }
+    }
+
+    for(const phone of numbers){
+
+      try{
+
+        const result = await findContact(phone);
+
+        if(result.found) found++;
+
+      }catch(error){
+
+        console.error("Could not check a contact:",error);
+
+      }
+
+      checked++;
+    }
+
+    if(found > 0){
+
+      showStatus(
+        "Found " + found +
+        " TYTANVERSE member(s). Tap MESSAGE beside a member to chat."
+      );
+
+    }else{
+
+      showStatus(
+        "Checked " + checked +
+        " phone number(s). No matching TYTANVERSE accounts were found."
+      );
+
+    }
+
+  }catch(error){
+
+    if(error.name === "AbortError"){
+      showStatus("Contact selection cancelled.");
+    }else{
+
+      console.error("Phone contacts error:",error);
+
+      showStatus("Unable to access contacts. Please try again.");
+
+    }
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = "＋ SELECT PHONE CONTACTS";
+
+  }
+}
+
+async function initializeContacts(){
+
+  try{
+
+    if(!db){
+      throw new Error("Supabase connection unavailable.");
+    }
+
+    const {data:{session},error} =
+      await db.auth.getSession();
+
+    if(error) throw error;
+
+    if(!session){
+
+      showStatus("Please sign in to use TYTANVERSE WhatsApp.");
+      document.getElementById("importButton").disabled = true;
+      document.getElementById("searchButton").disabled = true;
+      return;
+    }
+
+    currentUserId = session.user.id;
+
+    const {data:phoneRecord,error:phoneError} = await db
+      .from("user_phone_numbers")
+      .select("phone_number")
+      .eq("user_id",currentUserId)
+      .maybeSingle();
+
+    if(phoneError) throw phoneError;
+
+    if(!phoneRecord?.phone_number){
+
+      showStatus("Add a phone number in Settings to use WhatsApp contacts.");
+
+      document.getElementById("importButton").disabled = true;
+      document.getElementById("searchButton").disabled = true;
+
+      return;
+    }
+
+    showStatus(
+      "Ready. Select phone contacts or search for a number."
+    );
+
+  }catch(error){
+
+    console.error("Contacts initialization error:",error);
+
+    showStatus(
+      "Unable to load contacts. Please refresh and try again."
+    );
+
+  }
+}
+
+initializeContacts();
+</script>
+
+</body>
+</html>

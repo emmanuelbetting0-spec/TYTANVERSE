@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYTANVERSE | Login</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --purple: #a855f7;
+  --light-purple: #d8b4fe;
+  --muted: #94899f;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 22px 16px;
+  font-family: Arial, sans-serif;
+  color: white;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(126,34,206,.18), transparent 45%),
+    #07070b;
+}
+
+.container {
+  width: 100%;
+  max-width: 410px;
+  padding: 35px 27px;
+  border: 1px solid rgba(168,85,247,.27);
+  border-radius: 22px;
+  background: linear-gradient(145deg, #15111e, #0c0c12);
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.45),
+    0 0 30px rgba(168,85,247,.09);
+  position: relative;
+  overflow: hidden;
+}
+
+.container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 15%;
+  width: 70%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c084fc, transparent);
+}
+
+.logo {
+  text-align: center;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #e9d5ff;
+  text-shadow: 0 0 16px rgba(168,85,247,.65);
+}
+
+.logo-mark {
+  display: block;
+  color: #a855f7;
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+h1 {
+  text-align: center;
+  margin: 28px 0 9px;
+  font-size: 27px;
+  color: #f5eaff;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 30px;
+}
+
+label {
+  display: block;
+  margin: 19px 0 9px;
+  color: #d8b4fe;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid rgba(168,85,247,.25);
+  border-radius: 11px;
+  background: #0a0910;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  transition: .2s;
+}
+
+input::placeholder {
+  color: #696174;
+}
+
+input:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 3px rgba(168,85,247,.1);
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 55px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 34px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid rgba(168,85,247,.18);
+  border-radius: 8px;
+  background: rgba(168,85,247,.08);
+  color: #d8b4fe;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.login-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 27px;
+  border: 1px solid rgba(216,180,254,.5);
+  border-radius: 11px;
+  background: linear-gradient(100deg, #6b21a8, #9333ea);
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(168,85,247,.2);
+  transition: .25s;
+}
+
+.login-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px rgba(168,85,247,.4);
+}
+
+.login-button:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
+
+.forgot-password {
+  text-align: right;
+  margin: 16px 0 0;
+  font-size: 11px;
+}
+
+a {
+  color: #c084fc;
+  text-decoration: none;
+  transition: .2s;
+}
+
+a:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+.links {
+  text-align: center;
+  margin-top: 29px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(168,85,247,.13);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.links a {
+  color: #d8b4fe;
+  font-weight: bold;
+}
+
+#loginMessage {
+  display: none;
+  padding: 11px;
+  margin-top: 17px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+#loginMessage.error {
+  display: block;
+  color: #fca5a5;
+  border: 1px solid rgba(248,113,113,.3);
+  background: rgba(127,29,29,.15);
+}
+
+#loginMessage.success {
+  display: block;
+  color: #d8b4fe;
+  border: 1px solid rgba(168,85,247,.3);
+  background: rgba(126,34,206,.12);
+}
+
+@media(max-width:380px) {
+  .container {
+    padding: 30px 19px;
+  }
+
+  .logo {
+    font-size: 21px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">
+    <span class="logo-mark">♛</span>
+    TYTANVERSE
+  </div>
+
+  <h1>Welcome Back.</h1>
+
+  <p class="subtitle">
+    Your universe is waiting.
+  </p>
+
+  <form id="loginForm">
+
+    <label for="loginEmail">EMAIL ADDRESS</label>
+
+    <input
+      type="email"
+      id="loginEmail"
+      placeholder="Enter your email"
+      autocomplete="email"
+      required
+    >
+
+    <label for="loginPassword">PASSWORD</label>
+
+    <div class="password-wrapper">
+
+      <input
+        type="password"
+        id="loginPassword"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button
+        type="button"
+        class="toggle-password"
+        id="togglePassword"
+        aria-label="Show password"
+      >
+        👁️
+      </button>
+
+    </div>
+
+    <button type="submit" class="login-button" id="loginButton">
+      ENTER TYTANVERSE
+    </button>
+
+    <div id="loginMessage" role="status" aria-live="polite"></div>
+
+    <p class="forgot-password">
+      <a href="reset-password.html">Forgot Password?</a>
+    </p>
+
+  </form>
+
+  <p class="links">
+    New here?
+    <a href="signup.html">Create an account</a>
+
+    <br><br>
+
+    <a href="index.html">← Back to homepage</a>
+  </p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+const loginForm = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+const passwordInput = document.getElementById("loginPassword");
+const togglePasswordButton = document.getElementById("togglePassword");
+
+togglePasswordButton.addEventListener("click", function() {
+
+  const isHidden = passwordInput.type === "password";
+
+  passwordInput.type = isHidden ? "text" : "password";
+
+  togglePasswordButton.textContent = isHidden ? "🙈" : "👁️";
+
+  togglePasswordButton.setAttribute(
+    "aria-label",
+    isHidden ? "Hide password" : "Show password"
+  );
+
+});
+
+loginForm.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const email =
+    document.getElementById("loginEmail").value.trim();
+
+  const password = passwordInput.value;
+
+  loginMessage.className = "";
+  loginMessage.textContent = "";
+
+  loginButton.disabled = true;
+  loginButton.textContent = "SIGNING IN...";
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data.user) {
+      throw new Error("Login could not be completed. Please try again.");
+    }
+
+    loginMessage.textContent =
+      "Welcome back! Opening your universe...";
+
+    loginMessage.className = "success";
+
+    loginButton.textContent = "WELCOME BACK";
+
+    window.location.href = "dashboard.html";
+
+  } catch (error) {
+
+    loginMessage.textContent = error.message;
+    loginMessage.className = "error";
+
+    loginButton.disabled = false;
+    loginButton.textContent = "ENTER TYTANVERSE";
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>

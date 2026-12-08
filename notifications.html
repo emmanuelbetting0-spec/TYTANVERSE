@@ -1,0 +1,702 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYTANVERSE | Notifications</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+  --purple:#a855f7;
+  --light-purple:#d8b4fe;
+  --muted:#9389a4;
+  --border:rgba(168,85,247,.23);
+}
+body{
+  margin:0;
+  min-height:100vh;
+  padding:22px 16px 45px;
+  font-family:Arial,sans-serif;
+  color:white;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(126,34,206,.16),transparent 45%),
+    #07070b;
+  overflow-x:hidden;
+}
+header{
+  max-width:700px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.logo{
+  color:#e9d5ff;
+  font-size:21px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-shadow:0 0 14px rgba(168,85,247,.6);
+}
+.home{
+  text-decoration:none;
+  color:#d8b4fe;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:1px;
+  padding:10px 13px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:rgba(168,85,247,.06);
+}
+main{
+  max-width:650px;
+  margin:48px auto 0;
+}
+.heading{
+  text-align:center;
+  margin-bottom:27px;
+}
+.heading h1{
+  color:#f3e8ff;
+  font-size:27px;
+  margin:0 0 10px;
+  letter-spacing:1px;
+  text-shadow:0 0 15px rgba(168,85,247,.35);
+}
+.heading p{
+  color:#9389a4;
+  font-size:10px;
+  letter-spacing:3px;
+  margin:0;
+}
+.notification-summary{
+  display:flex;
+  justify-content:center;
+  gap:9px;
+  margin-top:22px;
+}
+.summary-item{
+  min-width:95px;
+  padding:10px 13px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:rgba(168,85,247,.055);
+  text-align:center;
+}
+.summary-number{
+  display:block;
+  color:#e9d5ff;
+  font-size:19px;
+  font-weight:bold;
+}
+.summary-label{
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:1px;
+  margin-top:4px;
+}
+.filter-bar{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:28px 0 20px;
+}
+.filter-btn{
+  padding:9px 16px;
+  border:1px solid rgba(168,85,247,.2);
+  border-radius:9px;
+  background:#111018;
+  color:#a99db8;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:1px;
+  cursor:pointer;
+}
+.filter-btn.active{
+  color:white;
+  border-color:#a855f7;
+  background:rgba(126,34,206,.23);
+  box-shadow:0 0 13px rgba(168,85,247,.16);
+}
+#notificationsList{min-height:100px}
+.notification-card{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:15px;
+  margin-bottom:11px;
+  border:1px solid rgba(168,85,247,.15);
+  border-radius:14px;
+  background:linear-gradient(120deg,#13111a,#0d0d13);
+  transition:.22s;
+}
+.notification-card:hover{
+  border-color:rgba(168,85,247,.42);
+  transform:translateY(-2px);
+}
+.notification-card.unread{
+  border-color:rgba(192,132,252,.5);
+  background:linear-gradient(120deg,#1b1128,#100e18);
+  box-shadow:0 0 17px rgba(168,85,247,.09);
+}
+.notification-icon{
+  width:45px;
+  height:45px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  font-size:21px;
+  background:rgba(168,85,247,.13);
+  border:1px solid rgba(168,85,247,.25);
+}
+.notification-video-thumb{
+  width:48px;
+  height:70px;
+  flex-shrink:0;
+  border-radius:9px;
+  overflow:hidden;
+  background:#171020;
+  border:1px solid rgba(168,85,247,.3);
+  display:grid;
+  place-items:center;
+}
+.notification-video-thumb video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.notification-info{
+  flex:1;
+  min-width:0;
+}
+.notification-info h3{
+  margin:0 0 6px;
+  color:#eee3fa;
+  font-size:13px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.actor-link{
+  color:#d8b4fe;
+  cursor:pointer;
+}
+.actor-link:hover{
+  color:white;
+  text-decoration:underline;
+}
+.notification-info p{
+  margin:0;
+  color:#82798e;
+  font-size:10px;
+}
+.notification-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+}
+.unread-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#c084fc;
+  box-shadow:0 0 10px #a855f7;
+}
+.read-button{
+  padding:8px 10px;
+  border:1px solid rgba(168,85,247,.4);
+  border-radius:8px;
+  color:#d8b4fe;
+  background:rgba(168,85,247,.1);
+  font-size:9px;
+  font-weight:bold;
+  letter-spacing:.5px;
+  cursor:pointer;
+}
+.read-button:hover{
+  background:rgba(168,85,247,.25);
+  border-color:var(--purple);
+}
+.read-button:disabled{
+  opacity:.5;
+  cursor:wait;
+}
+.empty{
+  text-align:center;
+  color:#9389a4;
+  padding:40px 15px;
+  border:1px dashed rgba(168,85,247,.2);
+  border-radius:14px;
+  background:rgba(168,85,247,.025);
+  font-size:13px;
+  line-height:1.7;
+}
+#pageStatus{
+  text-align:center;
+  color:#a78bfa;
+  font-size:11px;
+  margin-top:20px;
+}
+[hidden]{display:none!important}
+@media(max-width:420px){
+  body{padding:18px 12px 35px}
+  .logo{font-size:17px}
+  main{margin-top:38px}
+  .heading h1{font-size:23px}
+  .summary-item{min-width:85px;padding:9px}
+  .notification-card{gap:9px;padding:11px}
+  .notification-icon{width:39px;height:39px;font-size:18px}
+  .notification-video-thumb{width:42px;height:62px}
+  .notification-info h3{font-size:12px}
+  .read-button{padding:7px;font-size:8px}
+  .filter-btn{padding:8px 12px;font-size:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">♛ TYTANVERSE</div>
+  <a href="dashboard.html" class="home">⌂ HOME</a>
+</header>
+
+<main>
+  <section class="heading">
+    <h1>NOTIFICATIONS</h1>
+    <p>YOUR UNIVERSE IS TALKING</p>
+
+    <div class="notification-summary">
+      <div class="summary-item">
+        <span class="summary-number" id="totalCount">0</span>
+        <span class="summary-label">TOTAL</span>
+      </div>
+
+      <div class="summary-item">
+        <span class="summary-number" id="unreadCount">0</span>
+        <span class="summary-label">UNREAD</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">ALL</button>
+    <button class="filter-btn" data-filter="unread">UNREAD</button>
+    <button class="filter-btn" data-filter="read">READ</button>
+  </div>
+
+  <div id="notificationsList">
+    <p class="empty">Loading notifications...</p>
+  </div>
+
+  <p id="pageStatus"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+let allNotifications = [];
+let allProfiles = [];
+let allVideoPreviews = {};
+let activeFilter = "all";
+let notificationChannel = null;
+
+const client = window.supabaseClient || supabaseClient;
+
+const notificationsList =
+  document.getElementById("notificationsList");
+
+function updateSummary(){
+  document.getElementById("totalCount").textContent =
+    allNotifications.length;
+
+  document.getElementById("unreadCount").textContent =
+    allNotifications.filter(n => !n.is_read).length;
+}
+
+function setActiveFilter(filter){
+  activeFilter = filter;
+
+  document.querySelectorAll(".filter-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.filter === filter
+    );
+  });
+
+  displayNotifications();
+}
+
+document.querySelectorAll(".filter-btn").forEach(button => {
+  button.addEventListener("click",() => {
+    setActiveFilter(button.dataset.filter);
+  });
+});
+
+async function subscribeToNotifications(){
+  const {data:{user},error} = await client.auth.getUser();
+
+  if(error || !user) return;
+
+  if(notificationChannel){
+    await client.removeChannel(notificationChannel);
+  }
+
+  notificationChannel = client
+    .channel("user-notifications-" + user.id)
+    .on(
+      "postgres_changes",
+      {
+        event:"INSERT",
+        schema:"public",
+        table:"notifications",
+        filter:"recipient_id=eq." + user.id
+      },
+      () => loadNotifications()
+    )
+    .subscribe();
+}
+
+function getNotificationMessage(type){
+  if(type === "follow") return " followed you!";
+  if(type === "mention") return " mentioned you in a video!";
+  if(type === "comment_like") return " liked your comment on a video!";
+  if(type === "comment_reply") return " replied to your comment!";
+  return " sent you a notification.";
+}
+
+function getNotificationIcon(type){
+  if(type === "follow") return "👥";
+  if(type === "mention") return "🎬";
+  if(type === "comment_like") return "❤️";
+  if(type === "comment_reply") return "💬";
+  return "🔔";
+}
+
+function openNotification(notification,actor){
+  if(
+    (notification.type === "comment_like" ||
+     notification.type === "comment_reply") &&
+    notification.video_id
+  ){
+    window.location.href =
+      "videos.html?video=" +
+      encodeURIComponent(notification.video_id);
+    return;
+  }
+
+  if(actor){
+    window.location.href =
+      "member-profile.html?id=" +
+      encodeURIComponent(actor.id);
+  }
+}
+
+function displayNotifications(){
+  notificationsList.innerHTML = "";
+
+  const filtered = allNotifications.filter(notification => {
+    if(activeFilter === "unread") return !notification.is_read;
+    if(activeFilter === "read") return notification.is_read;
+    return true;
+  });
+
+  if(!filtered.length){
+    const empty = document.createElement("p");
+    empty.className = "empty";
+
+    if(activeFilter === "unread"){
+      empty.textContent =
+        "You're all caught up! No unread notifications.";
+    }else if(activeFilter === "read"){
+      empty.textContent = "No read notifications yet.";
+    }else{
+      empty.textContent =
+        "No notifications yet. Your universe is quiet!";
+    }
+
+    notificationsList.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(notification => {
+    const actor = allProfiles.find(
+      profile => profile.id === notification.actor_id
+    );
+
+    const card = document.createElement("div");
+    card.className = "notification-card";
+
+    if(!notification.is_read){
+      card.classList.add("unread");
+    }
+
+    card.style.cursor = "pointer";
+
+    card.addEventListener("click",() => {
+      openNotification(notification,actor);
+    });
+
+    const icon = document.createElement("div");
+    icon.className = "notification-icon";
+    icon.textContent = getNotificationIcon(notification.type);
+    card.appendChild(icon);
+
+    const preview = allVideoPreviews[notification.video_id];
+
+    if(
+      notification.video_id &&
+      preview &&
+      (notification.type === "comment_like" ||
+       notification.type === "comment_reply")
+    ){
+      const previewBox = document.createElement("div");
+      previewBox.className = "notification-video-thumb";
+
+      const video = document.createElement("video");
+      video.src = preview;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+
+      video.addEventListener("loadedmetadata",() => {
+        try{video.currentTime = 0.1;}catch(error){}
+      });
+
+      previewBox.appendChild(video);
+      card.appendChild(previewBox);
+    }
+
+    const info = document.createElement("div");
+    info.className = "notification-info";
+
+    const title = document.createElement("h3");
+    const actorLink = document.createElement("span");
+
+    actorLink.className = "actor-link";
+    actorLink.textContent =
+      actor ? (actor.username || "A member") : "Someone";
+
+    if(actor){
+      actorLink.addEventListener("click",event => {
+        event.stopPropagation();
+
+        window.location.href =
+          "member-profile.html?id=" +
+          encodeURIComponent(actor.id);
+      });
+    }
+
+    title.appendChild(actorLink);
+    title.appendChild(
+      document.createTextNode(
+        getNotificationMessage(notification.type)
+      )
+    );
+
+    const date = document.createElement("p");
+    date.textContent =
+      new Date(notification.created_at).toLocaleString();
+
+    info.appendChild(title);
+    info.appendChild(date);
+    card.appendChild(info);
+
+    const actions = document.createElement("div");
+    actions.className = "notification-actions";
+
+    if(!notification.is_read){
+      const dot = document.createElement("span");
+      dot.className = "unread-dot";
+
+      const button = document.createElement("button");
+      button.className = "read-button";
+      button.textContent = "MARK READ";
+
+      button.addEventListener("click",event => {
+        event.stopPropagation();
+        markNotificationRead(notification.id,button);
+      });
+
+      actions.appendChild(dot);
+      actions.appendChild(button);
+    }
+
+    card.appendChild(actions);
+    notificationsList.appendChild(card);
+  });
+}
+
+async function markNotificationRead(id,button){
+  button.disabled = true;
+
+  const {error} = await client
+    .from("notifications")
+    .update({is_read:true})
+    .eq("id",id);
+
+  if(error){
+    alert("READ ERROR: " + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  const notification = allNotifications.find(
+    item => item.id === id
+  );
+
+  if(notification){
+    notification.is_read = true;
+  }
+
+  updateSummary();
+  displayNotifications();
+}
+
+async function loadVideoPreviews(notifications){
+  allVideoPreviews = {};
+
+  const videoIds = [
+    ...new Set(
+      notifications
+        .filter(n =>
+          n.video_id &&
+          (n.type === "comment_like" ||
+           n.type === "comment_reply")
+        )
+        .map(n => n.video_id)
+    )
+  ];
+
+  if(!videoIds.length) return;
+
+  const {data:videos,error} = await client
+    .from("videos")
+    .select("id,video_path")
+    .in("id",videoIds);
+
+  if(error){
+    console.error("VIDEO PREVIEW ERROR:",error.message);
+    return;
+  }
+
+  for(const video of (videos || [])){
+    if(!video.video_path) continue;
+
+    const {data,error:urlError} = await client.storage
+      .from("stream-videos")
+      .createSignedUrl(video.video_path,3600);
+
+    if(urlError){
+      console.error("VIDEO URL ERROR:",urlError.message);
+      continue;
+    }
+
+    if(data?.signedUrl){
+      allVideoPreviews[video.id] = data.signedUrl;
+    }
+  }
+}
+
+async function loadNotifications(){
+  const status = document.getElementById("pageStatus");
+
+  try{
+    status.textContent = "LOADING...";
+
+    const {data:{user},error:authError} =
+      await client.auth.getUser();
+
+    if(authError || !user){
+      notificationsList.innerHTML =
+        '<p class="empty">Please log in to view your notifications.</p>';
+
+      status.textContent = "";
+      return;
+    }
+
+    const {data,error} = await client
+      .from("notifications")
+      .select(
+        "id,actor_id,type,is_read,created_at,video_id,comment_id,community_id"
+      )
+      .eq("recipient_id",user.id)
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+
+    /*
+      COMMUNITY POSTS ARE EXCLUDED HERE.
+      They will be shown as unread dots on community cards instead.
+    */
+    allNotifications = (data || []).filter(
+      notification => notification.type !== "community_post"
+    );
+
+    if(!allNotifications.length){
+      allProfiles = [];
+      allVideoPreviews = {};
+
+      updateSummary();
+      displayNotifications();
+
+      status.textContent = "✦ YOU ARE UP TO DATE ✦";
+      return;
+    }
+
+    const actorIds = [
+      ...new Set(
+        allNotifications
+          .map(item => item.actor_id)
+          .filter(Boolean)
+      )
+    ];
+
+    if(actorIds.length){
+      const {data:profiles,error:profileError} = await client
+        .from("profiles")
+        .select("id,username")
+        .in("id",actorIds);
+
+      if(profileError) throw profileError;
+
+      allProfiles = profiles || [];
+    }else{
+      allProfiles = [];
+    }
+
+    await loadVideoPreviews(allNotifications);
+
+    updateSummary();
+    displayNotifications();
+
+    status.textContent = "✦ YOU ARE UP TO DATE ✦";
+
+  }catch(error){
+    console.error("Notification loading:",error);
+
+    notificationsList.innerHTML = "";
+
+    const message = document.createElement("p");
+    message.className = "empty";
+    message.textContent =
+      "NOTIFICATION ERROR: " + error.message;
+
+    notificationsList.appendChild(message);
+    status.textContent = "";
+  }
+}
+
+loadNotifications();
+subscribeToNotifications();
+
+</script>
+</body>
+</html>

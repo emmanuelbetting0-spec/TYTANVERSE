@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090f">
+<title>TYTANVERSE | Get Verified</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#08090f;
+  --panel:#11121c;
+  --purple:#a855f7;
+  --light:#c084fc;
+  --red:#ff3158;
+  --text:#f5f3ff;
+  --muted:#9694a8;
+  --border:rgba(168,85,247,.23);
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header{
+  max-width:750px;
+  margin:auto;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+}
+
+.logo{
+  color:var(--light);
+  font-weight:800;
+  font-size:19px;
+  letter-spacing:2px;
+}
+
+.tagline{
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:2px;
+  margin-top:5px;
+}
+
+.back{
+  color:#e9d5ff;
+  text-decoration:none;
+  border:1px solid var(--border);
+  background:var(--panel);
+  padding:10px 13px;
+  border-radius:9px;
+  font-size:12px;
+}
+
+main{
+  max-width:600px;
+  padding:25px 15px 50px;
+  margin:auto;
+}
+
+.hero{
+  text-align:center;
+  padding:25px 10px;
+}
+
+.badge-icon{
+  width:76px;
+  height:76px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:50%;
+  background:rgba(168,85,247,.12);
+  border:1px solid var(--purple);
+  color:var(--light);
+  font-size:38px;
+  box-shadow:0 0 30px rgba(168,85,247,.12);
+}
+
+h1{
+  font-size:25px;
+  margin:20px 0 9px;
+}
+
+.hero p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+  margin:0;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:19px;
+  margin-top:15px;
+}
+
+.panel h2{
+  font-size:16px;
+  margin:0 0 17px;
+}
+
+label{
+  display:block;
+  font-size:12px;
+  color:#e9d5ff;
+  margin:17px 0 8px;
+}
+
+input,textarea{
+  width:100%;
+  padding:14px;
+  border-radius:10px;
+  border:1px solid #302a40;
+  background:#090a12;
+  color:white;
+  font-family:Arial,sans-serif;
+  font-size:13px;
+  outline:none;
+}
+
+input:focus,textarea:focus{
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px rgba(168,85,247,.08);
+}
+
+textarea{
+  min-height:125px;
+  resize:vertical;
+  line-height:1.6;
+}
+
+input:disabled{
+  opacity:.7;
+}
+
+.hint{
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.6;
+  margin-top:7px;
+}
+
+.submit{
+  width:100%;
+  margin-top:22px;
+  padding:15px;
+  border:0;
+  border-radius:10px;
+  background:linear-gradient(110deg,#a855f7,#7736bd);
+  color:white;
+  font-weight:bold;
+  font-size:12px;
+  letter-spacing:1px;
+  cursor:pointer;
+}
+
+.submit:disabled{
+  opacity:.5;
+}
+
+.status{
+  display:none;
+  margin-top:17px;
+  padding:13px;
+  border-radius:10px;
+  font-size:12px;
+  line-height:1.6;
+}
+
+.status.success{
+  display:block;
+  background:rgba(34,197,94,.08);
+  border:1px solid rgba(34,197,94,.25);
+  color:#b8f5c8;
+}
+
+.status.error{
+  display:block;
+  background:rgba(239,68,68,.08);
+  border:1px solid rgba(239,68,68,.25);
+  color:#ffc2cf;
+}
+
+.status.pending{
+  display:block;
+  background:rgba(168,85,247,.09);
+  border:1px solid var(--border);
+  color:var(--light);
+}
+
+.info{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+  padding:5px 3px;
+}
+
+footer{
+  text-align:center;
+  color:#666477;
+  font-size:10px;
+  letter-spacing:1px;
+  padding:25px 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">TYTANVERSE</div>
+    <div class="tagline">IDENTITY · AUTHENTICITY · TRUST</div>
+  </div>
+  <a href="dashboard.html" class="back">← HOME</a>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="badge-icon">✓</div>
+    <h1>Get Verified</h1>
+    <p>
+      Request an official TYTANVERSE verification badge.
+      Tell us about yourself and why your account should be verified.
+    </p>
+  </section>
+
+  <section class="panel">
+
+    <h2>Verification Application</h2>
+
+    <form id="verificationForm">
+
+      <label for="fullName">Full name</label>
+      <input
+        id="fullName"
+        type="text"
+        maxlength="100"
+        placeholder="Enter your name"
+        required
+      >
+
+      <label for="username">TYTANVERSE username</label>
+      <input
+        id="username"
+        type="text"
+        disabled
+      >
+
+      <label for="reason">Why should your account be verified?</label>
+      <textarea
+        id="reason"
+        maxlength="1500"
+        placeholder="Tell us about your identity, work, community presence or public recognition..."
+        required
+      ></textarea>
+
+      <div class="hint">
+        Maximum 1,500 characters. Provide accurate information.
+        Popularity alone does not guarantee verification.
+      </div>
+
+      <button class="submit" id="submitBtn" type="submit">
+        SUBMIT APPLICATION
+      </button>
+
+    </form>
+
+    <div id="statusMessage" class="status"></div>
+
+  </section>
+
+  <section class="panel info">
+    <strong>How verification works</strong>
+    <p>1. Submit your application.</p>
+    <p>2. The TYTANVERSE administration team reviews it.</p>
+    <p>3. Your application is approved or rejected.</p>
+    <p>4. Approved accounts receive the official verification badge.</p>
+    <p>Submitting an application does not guarantee approval.</p>
+  </section>
+
+</main>
+
+<footer>TYTANVERSE · OFFICIAL VERIFICATION</footer>
+
+<script>
+const form = document.getElementById("verificationForm");
+const fullNameInput = document.getElementById("fullName");
+const usernameInput = document.getElementById("username");
+const reasonInput = document.getElementById("reason");
+const submitBtn = document.getElementById("submitBtn");
+const statusMessage = document.getElementById("statusMessage");
+
+let currentUser = null;
+
+function showStatus(message,type){
+  statusMessage.textContent = message;
+  statusMessage.className = "status " + type;
+}
+
+async function initializePage(){
+
+  try{
+
+    const {
+      data,
+      error
+    } = await supabaseClient.auth.getUser();
+
+    if(error) throw error;
+
+    currentUser = data.user;
+
+    if(!currentUser){
+      showStatus("Please log in before applying for verification.","error");
+      submitBtn.disabled = true;
+      return;
+    }
+
+const {
+  data: profile,
+  error: profileError
+} = await supabaseClient
+  .from("profiles")
+  .select("username")
+  .eq("id", currentUser.id)
+  .maybeSingle();
+
+    if(profileError) throw profileError;
+
+if(!profile){
+  throw new Error(
+    "No profile record found. Please complete your profile first."
+  );
+}
+
+usernameInput.value = profile.username || "";
+    const {
+      data:requests,
+      error:requestError
+    } = await supabaseClient
+      .from("verification_requests")
+      .select("status")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false})
+      .limit(1);
+
+    if(requestError) throw requestError;
+
+    if(requests && requests.length){
+
+      const request = requests[0];
+
+      if(request.status === "pending"){
+        showStatus("Your verification application is already pending review.","pending");
+        submitBtn.disabled = true;
+      }
+
+      if(request.status === "approved"){
+        showStatus("Your verification application has been approved!","success");
+        submitBtn.disabled = true;
+      }
+
+      if(request.status === "rejected"){
+        showStatus("Your previous application was rejected. You may submit a new application.","error");
+      }
+
+    }
+
+  }catch(error){
+
+    console.error("VERIFICATION PAGE:",error);
+
+    showStatus(
+      "Unable to load your profile: " + error.message,
+      "error"
+    );
+
+    submitBtn.disabled = true;
+
+  }
+
+}
+
+form.addEventListener("submit",async function(event){
+
+  event.preventDefault();
+
+  if(!currentUser) return;
+
+  const fullName = fullNameInput.value.trim();
+  const username = usernameInput.value.trim();
+  const reason = reasonInput.value.trim();
+
+  if(!fullName || !username || !reason){
+    showStatus("Please complete all fields.","error");
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "SUBMITTING...";
+
+  try{
+
+    const {
+      error
+    } = await supabaseClient
+      .from("verification_requests")
+      .insert({
+        user_id:currentUser.id,
+        full_name:fullName,
+        username:username,
+        reason:reason,
+        status:"pending"
+      });
+
+    if(error) throw error;
+
+    showStatus(
+      "Your verification application has been submitted successfully. It is now awaiting administrator review.",
+      "success"
+    );
+
+    reasonInput.value = "";
+    fullNameInput.disabled = true;
+
+  }catch(error){
+
+    console.error("APPLICATION ERROR:",error);
+
+    showStatus(
+      error.code === "23505"
+        ? "You already have a pending application."
+        : "Application failed: " + error.message,
+      "error"
+    );
+
+    submitBtn.disabled = false;
+
+  }finally{
+
+    submitBtn.textContent = "SUBMIT APPLICATION";
+
+  }
+
+});
+
+initializePage();
+</script>
+
+</body>
+</html>

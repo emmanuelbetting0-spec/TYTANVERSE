@@ -1,0 +1,1238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07070b">
+<title>TYTANVERSE | Member Profile</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+--purple:#a855f7;
+--purple-light:#d8b4fe;
+--purple-dark:#6b21a8;
+--muted:#9992aa;
+--panel:#101018;
+--border:rgba(168,85,247,.28);
+}
+
+body{
+margin:0;
+min-height:100vh;
+padding:22px 16px 50px;
+font-family:Arial,sans-serif;
+color:#fff;
+background:
+radial-gradient(ellipse at 50% 0%,rgba(126,34,206,.16),transparent 45%),
+#07070b;
+overflow-x:hidden;
+}
+
+header{
+max-width:650px;
+margin:auto;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+}
+
+.logo{
+font-size:21px;
+font-weight:800;
+letter-spacing:1px;
+color:#e9d5ff;
+text-shadow:0 0 14px rgba(168,85,247,.65);
+}
+
+.header-actions{
+display:flex;
+flex-direction:column;
+align-items:stretch;
+gap:7px;
+}
+
+.home,.settings-link{
+text-decoration:none;
+font-size:11px;
+font-weight:bold;
+letter-spacing:1px;
+padding:10px 13px;
+text-align:center;
+border:1px solid var(--border);
+border-radius:10px;
+background:rgba(168,85,247,.07);
+color:#d8b4fe;
+}
+
+.settings-link{
+color:#f0d9ff;
+border-color:rgba(255,49,88,.35);
+background:rgba(255,49,88,.07);
+}
+
+main{
+max-width:470px;
+margin:55px auto 0;
+}
+
+.profile-card{
+position:relative;
+overflow:hidden;
+text-align:center;
+padding:38px 22px 30px;
+border:1px solid var(--border);
+border-radius:23px;
+background:linear-gradient(145deg,#14111c,#0c0c12 75%);
+box-shadow:0 15px 50px rgba(0,0,0,.45),
+0 0 25px rgba(126,34,206,.09);
+}
+
+.profile-card::before{
+content:"";
+position:absolute;
+top:0;
+left:15%;
+width:70%;
+height:1px;
+background:linear-gradient(90deg,transparent,#c084fc,transparent);
+}
+
+.profile-label{
+color:#a78bfa;
+font-size:10px;
+font-weight:bold;
+letter-spacing:3px;
+margin-bottom:25px;
+}
+
+.avatar{
+width:132px;
+height:132px;
+margin:auto;
+display:grid;
+place-items:center;
+border-radius:50%;
+overflow:hidden;
+font-size:48px;
+background:#171020;
+border:2px solid #a855f7;
+box-shadow:0 0 0 6px rgba(168,85,247,.07),
+0 0 28px rgba(168,85,247,.3);
+}
+
+.avatar img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+h1{
+font-size:27px;
+margin:24px 0 10px;
+color:#f5eaff;
+overflow-wrap:anywhere;
+}
+
+.bio{
+max-width:330px;
+margin:auto;
+color:var(--muted);
+font-size:14px;
+line-height:1.7;
+overflow-wrap:anywhere;
+}
+
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:11px;
+margin-top:29px;
+}
+
+.stat{
+padding:16px 8px;
+border:1px solid rgba(168,85,247,.2);
+border-radius:13px;
+background:rgba(168,85,247,.055);
+}
+
+.stat-number{
+display:block;
+color:#e9d5ff;
+font-size:22px;
+font-weight:bold;
+margin-bottom:5px;
+}
+
+.stat-label{
+color:#9389a4;
+font-size:10px;
+letter-spacing:1.5px;
+font-weight:bold;
+}
+
+.follow-button{
+margin-top:27px;
+min-width:155px;
+padding:12px 23px;
+border:1px solid #a855f7;
+border-radius:10px;
+background:linear-gradient(100deg,#6b21a8,#9333ea);
+color:white;
+font-size:12px;
+font-weight:bold;
+letter-spacing:1.5px;
+cursor:pointer;
+box-shadow:0 0 18px rgba(168,85,247,.22);
+transition:.25s ease;
+}
+
+.follow-button.following{
+background:rgba(168,85,247,.09);
+color:#d8b4fe;
+border-color:rgba(192,132,252,.5);
+box-shadow:none;
+}
+
+.follow-button:disabled{
+opacity:.55;
+cursor:wait;
+}
+
+/* BLOCK ACCOUNT */
+
+.block-button{
+display:block;
+margin:12px auto 0;
+min-width:155px;
+padding:11px 20px;
+border:1px solid rgba(255,49,88,.5);
+border-radius:10px;
+background:rgba(255,49,88,.08);
+color:#ff8ba0;
+font-size:11px;
+font-weight:bold;
+letter-spacing:1px;
+cursor:pointer;
+}
+
+.block-button.blocked{
+border-color:rgba(168,85,247,.5);
+background:rgba(168,85,247,.1);
+color:#d8b4fe;
+}
+
+.block-button:disabled{
+opacity:.5;
+cursor:wait;
+}
+
+.status{
+margin:27px 0 0;
+color:#8b8299;
+font-size:10px;
+letter-spacing:1.5px;
+line-height:1.6;
+}
+
+/* FOLLOW REQUESTS */
+
+.requests-section{
+display:none;
+margin-top:20px;
+padding:19px;
+border:1px solid rgba(168,85,247,.3);
+border-radius:17px;
+background:linear-gradient(145deg,#15101f,#0c0b12);
+}
+
+.requests-heading{
+margin:0 0 15px;
+color:#e9d5ff;
+font-size:14px;
+letter-spacing:1.5px;
+}
+
+.request-item{
+padding:14px;
+border:1px solid rgba(168,85,247,.2);
+border-radius:12px;
+background:rgba(168,85,247,.055);
+}
+
+.request-name{
+color:#e9d5ff;
+font-size:13px;
+font-weight:bold;
+overflow-wrap:anywhere;
+}
+
+.request-actions{
+display:flex;
+gap:9px;
+margin-top:12px;
+}
+
+.request-action{
+flex:1;
+padding:11px 8px;
+border-radius:8px;
+font-size:10px;
+font-weight:bold;
+letter-spacing:1px;
+cursor:pointer;
+}
+
+.accept-request{
+border:1px solid #a855f7;
+background:#6b21a8;
+color:white;
+}
+
+.reject-request{
+border:1px solid rgba(255,49,88,.5);
+background:rgba(255,49,88,.08);
+color:#ff8ba0;
+}
+
+.request-action:disabled{
+opacity:.5;
+}
+
+/* CREATOR STUDIO */
+
+.studio-entry{
+display:none;
+margin-top:24px;
+}
+
+.studio-toggle{
+width:100%;
+padding:16px;
+border:1px solid rgba(192,132,252,.5);
+border-radius:13px;
+background:linear-gradient(110deg,#32104f,#171020 75%);
+color:#f3e8ff;
+font-size:12px;
+font-weight:bold;
+letter-spacing:1.5px;
+cursor:pointer;
+box-shadow:0 0 20px rgba(168,85,247,.12);
+}
+
+.studio-toggle:active{
+transform:scale(.98);
+}
+
+.studio-panel{
+display:none;
+margin-top:15px;
+padding:19px;
+border:1px solid rgba(168,85,247,.3);
+border-radius:19px;
+background:linear-gradient(145deg,#15101f,#0c0b12);
+box-shadow:0 12px 35px rgba(0,0,0,.35);
+}
+
+.studio-panel.open{
+display:block;
+animation:studioOpen .25s ease;
+}
+
+@keyframes studioOpen{
+from{opacity:0;transform:translateY(8px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+.studio-heading{
+margin:0;
+color:#f1ddff;
+font-size:17px;
+letter-spacing:1px;
+}
+
+.studio-subtitle{
+margin:8px 0 20px;
+color:#8f849e;
+font-size:11px;
+line-height:1.6;
+}
+
+.studio-section-title{
+margin:23px 0 12px;
+color:#b98ae9;
+font-size:10px;
+letter-spacing:2px;
+font-weight:bold;
+}
+
+.analytics-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+}
+
+.analytics-card{
+padding:14px 5px;
+text-align:center;
+border:1px solid rgba(168,85,247,.19);
+border-radius:12px;
+background:rgba(168,85,247,.055);
+}
+
+.analytics-number{
+display:block;
+font-size:21px;
+font-weight:bold;
+color:#e9d5ff;
+margin-bottom:6px;
+}
+
+.analytics-label{
+font-size:9px;
+color:#968ba5;
+letter-spacing:.8px;
+}
+
+.studio-actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.studio-action{
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+gap:9px;
+min-height:105px;
+padding:15px 12px;
+border:1px solid rgba(168,85,247,.22);
+border-radius:13px;
+background:rgba(168,85,247,.055);
+color:#f0e3ff;
+text-decoration:none;
+transition:.2s;
+}
+
+.studio-action:active{
+transform:scale(.97);
+background:rgba(168,85,247,.13);
+}
+
+.action-icon{font-size:23px}
+.action-title{
+font-size:11px;
+font-weight:bold;
+letter-spacing:.5px;
+}
+
+.action-description{
+font-size:9px;
+color:#9389a4;
+line-height:1.4;
+}
+
+.drafts-box{
+padding:17px 13px;
+border:1px dashed rgba(168,85,247,.3);
+border-radius:12px;
+background:rgba(168,85,247,.035);
+text-align:center;
+}
+
+.drafts-box strong{
+display:block;
+color:#e5d1fa;
+font-size:12px;
+margin-bottom:7px;
+}
+
+.drafts-box p{
+margin:0;
+color:#8e849b;
+font-size:10px;
+line-height:1.6;
+}
+
+.studio-note{
+margin:18px 0 0;
+color:#746a81;
+font-size:9px;
+line-height:1.6;
+text-align:center;
+}
+
+[hidden]{display:none!important}
+
+@media(max-width:380px){
+body{padding:18px 12px 35px}
+.logo{font-size:17px}
+main{margin-top:38px}
+.profile-card{padding:30px 15px 25px}
+.avatar{width:115px;height:115px}
+h1{font-size:23px}
+.stat-number{font-size:19px}
+.studio-panel{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">♛ TYTANVERSE</div>
+
+<div class="header-actions">
+<a class="home" href="dashboard.html">DASHBOARD</a>
+<a class="settings-link" href="settings.html">⚙ ACCOUNT SETTINGS</a>
+<a class="home" href="members.html">← MEMBERS</a>
+</div>
+</header>
+
+<main>
+
+<section class="profile-card">
+
+<div class="profile-label">MEMBER PROFILE</div>
+
+<div class="avatar" id="memberAvatar">👤</div>
+
+<h1 id="memberName">Loading member...</h1>
+
+<p class="bio" id="memberBio">
+Exploring the TYTANVERSE universe.
+</p>
+
+<div class="stats">
+
+<div class="stat">
+<span class="stat-number" id="followerCount">0</span>
+<span class="stat-label">FOLLOWERS</span>
+</div>
+
+<div class="stat">
+<span class="stat-number" id="followingCount">0</span>
+<span class="stat-label">FOLLOWING</span>
+</div>
+
+</div>
+
+<button id="followButton" class="follow-button" hidden>
+✦ FOLLOW
+</button>
+
+<button id="blockButton" class="block-button" hidden>
+🚫 BLOCK ACCOUNT
+</button>
+
+<p class="status" id="profileStatus">
+LOADING PROFILE...
+</p>
+
+</section>
+
+<!-- INCOMING FOLLOW REQUESTS -->
+
+<section class="requests-section" id="incomingRequests">
+<h3 class="requests-heading">✦ FOLLOW REQUESTS</h3>
+<div id="requestList"></div>
+</section>
+
+<!-- CREATOR STUDIO -->
+
+<section class="studio-entry" id="studioEntry">
+
+<button class="studio-toggle" id="studioToggle">
+♛ &nbsp; OPEN CREATOR STUDIO &nbsp;⌄
+</button>
+
+<div class="studio-panel" id="studioPanel">
+
+<h2 class="studio-heading">CREATOR STUDIO</h2>
+
+<p class="studio-subtitle">
+Your creative headquarters. Manage your content and explore your creator activity.
+</p>
+
+<div class="studio-section-title">YOUR CONTENT OVERVIEW</div>
+
+<div class="analytics-grid">
+
+<div class="analytics-card">
+<span class="analytics-number" id="studioPosts">—</span>
+<span class="analytics-label">POSTS</span>
+</div>
+
+<div class="analytics-card">
+<span class="analytics-number" id="studioStories">—</span>
+<span class="analytics-label">STORIES</span>
+</div>
+
+<div class="analytics-card">
+<span class="analytics-number" id="studioVideos">—</span>
+<span class="analytics-label">VIDEOS</span>
+</div>
+
+</div>
+
+<div class="studio-section-title">CREATE SOMETHING</div>
+
+<div class="studio-actions">
+
+<a class="studio-action" href="dashboard.html">
+<span class="action-icon">✦</span>
+<span class="action-title">CREATE POST</span>
+<span class="action-description">Share something with the community</span>
+</a>
+
+<a class="studio-action" href="dashboard.html">
+<span class="action-icon">◉</span>
+<span class="action-title">CREATE STORY</span>
+<span class="action-description">Share a moment with your followers</span>
+</a>
+
+<a class="studio-action" href="video.html">
+<span class="action-icon">▶</span>
+<span class="action-title">CREATE STREAM</span>
+<span class="action-description">Publish a video to TYTANVERSE Stream</span>
+</a>
+
+<a class="studio-action" href="dashboard.html">
+<span class="action-icon">▣</span>
+<span class="action-title">MY DASHBOARD</span>
+<span class="action-description">Return to your social feed</span>
+</a>
+
+</div>
+
+<div class="studio-section-title">YOUR DRAFTS</div>
+
+<div class="drafts-box">
+<strong>✧ DRAFTS WORKSPACE</strong>
+<p>Your unfinished creations will be managed here when draft saving is integrated.</p>
+</div>
+
+<p class="studio-note">
+TYTANVERSE CREATOR SPACE · YOUR CREATIVE JOURNEY STARTS HERE
+</p>
+
+</div>
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+let selectedMemberId = null;
+let currentUserId = null;
+let isFollowing = false;
+let isPrivateAccount = false;
+let requestStatus = null;
+let isBlocked = false;
+
+const followButton = document.getElementById("followButton");
+const blockButton = document.getElementById("blockButton");
+const studioEntry = document.getElementById("studioEntry");
+const studioToggle = document.getElementById("studioToggle");
+const studioPanel = document.getElementById("studioPanel");
+
+studioToggle.addEventListener("click", () => {
+  const isOpen = studioPanel.classList.toggle("open");
+
+  studioToggle.innerHTML = isOpen
+    ? "♛ &nbsp; CLOSE CREATOR STUDIO &nbsp;⌃"
+    : "♛ &nbsp; OPEN CREATOR STUDIO &nbsp;⌄";
+});
+
+/* FOLLOW BUTTON */
+
+function updateFollowButton(){
+
+  followButton.disabled = false;
+  followButton.classList.remove("following");
+
+  if(isFollowing){
+    followButton.textContent = "✓ FOLLOWING";
+    followButton.classList.add("following");
+  }
+  else if(requestStatus === "pending"){
+    followButton.textContent = "REQUESTED · CANCEL";
+    followButton.classList.add("following");
+  }
+  else if(requestStatus === "rejected"){
+    followButton.textContent = "REQUEST DECLINED";
+    followButton.classList.add("following");
+    followButton.disabled = true;
+  }
+  else if(isPrivateAccount){
+    followButton.textContent = "✦ REQUEST TO FOLLOW";
+  }
+  else{
+    followButton.textContent = "✦ FOLLOW";
+  }
+
+  followButton.hidden = false;
+}
+
+/* BLOCK BUTTON */
+
+function updateBlockButton(){
+
+  blockButton.classList.toggle("blocked",isBlocked);
+
+  blockButton.textContent = isBlocked
+    ? "✓ UNBLOCK ACCOUNT"
+    : "🚫 BLOCK ACCOUNT";
+
+  blockButton.hidden = !currentUserId ||
+    !selectedMemberId ||
+    currentUserId === selectedMemberId;
+
+}
+
+async function loadBlockStatus(){
+
+  const {data,error} = await supabaseClient
+    .from("user_blocks")
+    .select("id")
+    .eq("blocker_id",currentUserId)
+    .eq("blocked_id",selectedMemberId)
+    .maybeSingle();
+
+  if(error) throw error;
+
+  isBlocked = !!data;
+  updateBlockButton();
+}
+
+async function toggleBlockAccount(){
+
+  if(!currentUserId || !selectedMemberId) return;
+
+  if(currentUserId === selectedMemberId) return;
+
+  const action = isBlocked ? "unblock" : "block";
+
+  const confirmed = confirm(
+    isBlocked
+      ? "Do you want to unblock this account?"
+      : "Are you sure you want to block this account? They will be added to your blocked accounts list."
+  );
+
+  if(!confirmed) return;
+
+  blockButton.disabled = true;
+
+  try{
+
+    if(isBlocked){
+
+      const {error} = await supabaseClient
+        .from("user_blocks")
+        .delete()
+        .eq("blocker_id",currentUserId)
+        .eq("blocked_id",selectedMemberId);
+
+      if(error) throw error;
+
+      isBlocked = false;
+
+      alert("Account successfully unblocked.");
+
+    }else{
+
+      const {error} = await supabaseClient
+        .from("user_blocks")
+        .insert({
+          blocker_id:currentUserId,
+          blocked_id:selectedMemberId
+        });
+
+      if(error) throw error;
+
+      isBlocked = true;
+
+      alert("Account added to your blocked accounts list.");
+
+    }
+
+    updateBlockButton();
+
+  }catch(error){
+
+    console.error("Block account error:",error);
+
+    alert("BLOCK ERROR: "+error.message);
+
+  }finally{
+
+    blockButton.disabled = false;
+
+  }
+}
+
+blockButton.addEventListener("click",toggleBlockAccount);
+
+/* FOLLOW COUNTS */
+
+async function refreshFollowCounts(){
+
+  const [followersResult,followingResult] = await Promise.all([
+
+    supabaseClient
+      .from("follows")
+      .select("*",{count:"exact",head:true})
+      .eq("following_id",selectedMemberId),
+
+    supabaseClient
+      .from("follows")
+      .select("*",{count:"exact",head:true})
+      .eq("follower_id",selectedMemberId)
+
+  ]);
+
+  if(followersResult.error) throw followersResult.error;
+  if(followingResult.error) throw followingResult.error;
+
+  document.getElementById("followerCount").textContent =
+    followersResult.count ?? 0;
+
+  document.getElementById("followingCount").textContent =
+    followingResult.count ?? 0;
+}
+
+/* CREATOR ANALYTICS */
+
+async function loadCreatorAnalytics(){
+
+  const results = await Promise.all([
+
+    supabaseClient
+      .from("posts")
+      .select("*",{count:"exact",head:true})
+      .eq("user_id",currentUserId),
+
+    supabaseClient
+      .from("stories")
+      .select("*",{count:"exact",head:true})
+      .eq("user_id",currentUserId),
+
+    supabaseClient
+      .from("videos")
+      .select("*",{count:"exact",head:true})
+      .eq("user_id",currentUserId)
+
+  ]);
+
+  const ids = ["studioPosts","studioStories","studioVideos"];
+
+  results.forEach((result,index)=>{
+
+    const element = document.getElementById(ids[index]);
+
+    if(result.error){
+      element.textContent = "—";
+      console.error("Creator analytics error:",result.error.message);
+    }else{
+      element.textContent = result.count ?? 0;
+    }
+
+  });
+}
+
+/* NOTIFICATIONS */
+
+async function sendNotification(recipientId,type){
+
+  const {error} = await supabaseClient
+    .from("notifications")
+    .insert({
+      recipient_id:recipientId,
+      actor_id:currentUserId,
+      type:type
+    });
+
+  if(error){
+    console.error("Notification error:",error.message);
+  }
+}
+
+/* FOLLOW SYSTEM */
+
+async function toggleMemberFollow(){
+
+  if(!currentUserId || !selectedMemberId) return;
+
+  try{
+
+    followButton.disabled = true;
+
+    if(isFollowing){
+
+      const {error} = await supabaseClient
+        .from("follows")
+        .delete()
+        .eq("follower_id",currentUserId)
+        .eq("following_id",selectedMemberId);
+
+      if(error) throw error;
+
+      isFollowing = false;
+
+    }
+    else if(requestStatus === "pending"){
+
+      const {error} = await supabaseClient
+        .from("follow_requests")
+        .delete()
+        .eq("requester_id",currentUserId)
+        .eq("target_id",selectedMemberId)
+        .eq("status","pending");
+
+      if(error) throw error;
+
+      requestStatus = null;
+
+    }
+    else if(requestStatus === "accepted"){
+
+      const {error} = await supabaseClient
+        .from("follows")
+        .upsert({
+          follower_id:currentUserId,
+          following_id:selectedMemberId
+        },{
+          onConflict:"follower_id,following_id",
+          ignoreDuplicates:true
+        });
+
+      if(error) throw error;
+
+      isFollowing = true;
+
+    }
+    else if(isPrivateAccount){
+
+      const {error} = await supabaseClient
+        .from("follow_requests")
+        .insert({
+          requester_id:currentUserId,
+          target_id:selectedMemberId,
+          status:"pending"
+        });
+
+      if(error) throw error;
+
+      requestStatus = "pending";
+
+      await sendNotification(selectedMemberId,"follow_request");
+
+    }
+    else{
+
+      const {error} = await supabaseClient
+        .from("follows")
+        .insert({
+          follower_id:currentUserId,
+          following_id:selectedMemberId
+        });
+
+      if(error) throw error;
+
+      isFollowing = true;
+
+      await sendNotification(selectedMemberId,"follow");
+
+    }
+
+    updateFollowButton();
+    await refreshFollowCounts();
+
+  }catch(error){
+
+    alert("FOLLOW ERROR: "+error.message);
+    console.error(error);
+
+  }finally{
+
+    followButton.disabled = false;
+
+  }
+}
+
+followButton.addEventListener("click",toggleMemberFollow);
+
+/* INCOMING FOLLOW REQUESTS */
+
+async function loadIncomingRequests(){
+
+  const section = document.getElementById("incomingRequests");
+  const list = document.getElementById("requestList");
+
+  section.style.display = "none";
+  list.innerHTML = "";
+
+  const {data,error} = await supabaseClient
+    .from("follow_requests")
+    .select("id,requester_id,created_at")
+    .eq("target_id",currentUserId)
+    .eq("status","pending")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    console.error("Request loading error:",error.message);
+    return;
+  }
+
+  if(!data || data.length === 0) return;
+
+  section.style.display = "block";
+
+  for(const request of data){
+
+    const {data:profile} = await supabaseClient
+      .from("profiles")
+      .select("username")
+      .eq("id",request.requester_id)
+      .maybeSingle();
+
+    const item = document.createElement("div");
+    item.className = "request-item";
+
+    const name = document.createElement("div");
+    name.className = "request-name";
+    name.textContent = profile?.username || "TYTANVERSE Member";
+
+    const actions = document.createElement("div");
+    actions.className = "request-actions";
+
+    const accept = document.createElement("button");
+    accept.className = "request-action accept-request";
+    accept.textContent = "ACCEPT";
+
+    const reject = document.createElement("button");
+    reject.className = "request-action reject-request";
+    reject.textContent = "REJECT";
+
+    accept.onclick = () =>
+      respondToRequest(request.id,"accepted",item,accept,reject);
+
+    reject.onclick = () =>
+      respondToRequest(request.id,"rejected",item,accept,reject);
+
+    actions.append(accept,reject);
+    item.append(name,actions);
+    list.appendChild(item);
+  }
+}
+
+async function respondToRequest(requestId,newStatus,item,accept,reject){
+
+  try{
+
+    accept.disabled = true;
+    reject.disabled = true;
+
+    const {data,error} = await supabaseClient
+      .from("follow_requests")
+      .update({status:newStatus})
+      .eq("id",requestId)
+      .eq("target_id",currentUserId)
+      .eq("status","pending")
+      .select("id");
+
+    if(error) throw error;
+
+    if(!data || data.length === 0){
+      throw new Error("This request may already have been handled.");
+    }
+
+    item.remove();
+
+    const list = document.getElementById("requestList");
+
+    if(!list.children.length){
+      document.getElementById("incomingRequests").style.display = "none";
+    }
+
+    alert(newStatus === "accepted"
+      ? "Follow request accepted! The requester can now follow you."
+      : "Follow request rejected.");
+
+  }catch(error){
+
+    accept.disabled = false;
+    reject.disabled = false;
+    alert("REQUEST ERROR: "+error.message);
+    console.error(error);
+
+  }
+}
+
+/* LOAD MEMBER PROFILE */
+
+async function loadMemberProfile(){
+
+  const status = document.getElementById("profileStatus");
+
+  try{
+
+    const params = new URLSearchParams(window.location.search);
+    let memberId = params.get("id");
+
+    const {
+      data:{user},
+      error:authError
+    } = await supabaseClient.auth.getUser();
+
+    if(authError || !user){
+      status.textContent = "PLEASE LOG IN TO VIEW THIS PROFILE.";
+      return;
+    }
+
+    currentUserId = user.id;
+
+    if(!memberId){
+      memberId = currentUserId;
+    }
+
+    selectedMemberId = memberId;
+
+    const {data,error} = await supabaseClient
+      .from("profiles")
+      .select("id,username,bio,avatar_url,is_private")
+      .eq("id",memberId)
+      .maybeSingle();
+
+    if(error){
+      status.textContent = "PROFILE ERROR: "+error.message;
+      return;
+    }
+
+    if(!data){
+      status.textContent = "MEMBER PROFILE NOT FOUND.";
+      return;
+    }
+
+    document.getElementById("memberName").textContent =
+      data.username || "TYTANVERSE Member";
+
+    document.getElementById("memberBio").textContent =
+      data.bio || "Exploring the TYTANVERSE universe.";
+
+    isPrivateAccount = !!data.is_private;
+
+    if(data.avatar_url){
+
+      const {
+        data:imageData,
+        error:imageError
+      } = await supabaseClient.storage
+        .from("avatars")
+        .createSignedUrl(data.avatar_url,604800);
+
+      if(!imageError && imageData?.signedUrl){
+
+        const avatar = document.getElementById("memberAvatar");
+        avatar.innerHTML = "";
+
+        const img = document.createElement("img");
+        img.src = imageData.signedUrl;
+        img.alt = "Member profile picture";
+
+        avatar.appendChild(img);
+      }
+    }
+
+    if(currentUserId === selectedMemberId){
+
+      followButton.hidden = true;
+      blockButton.hidden = true;
+      studioEntry.style.display = "block";
+
+      await Promise.all([
+        loadCreatorAnalytics(),
+        loadIncomingRequests()
+      ]);
+
+    }else{
+
+      followButton.hidden = false;
+      blockButton.hidden = false;
+      studioEntry.style.display = "none";
+
+      await loadBlockStatus();
+
+      const {data:followRecord,error:followError} =
+        await supabaseClient
+          .from("follows")
+          .select("following_id")
+          .eq("follower_id",currentUserId)
+          .eq("following_id",selectedMemberId)
+          .maybeSingle();
+
+      if(followError) throw followError;
+
+      isFollowing = !!followRecord;
+      requestStatus = null;
+
+      if(!isFollowing){
+
+        const {data:request,error:requestError} =
+          await supabaseClient
+            .from("follow_requests")
+            .select("id,status")
+            .eq("requester_id",currentUserId)
+            .eq("target_id",selectedMemberId)
+            .maybeSingle();
+
+        if(requestError) throw requestError;
+
+        requestStatus = request?.status || null;
+
+        if(requestStatus === "accepted"){
+
+          const {error:insertError} = await supabaseClient
+            .from("follows")
+            .upsert({
+              follower_id:currentUserId,
+              following_id:selectedMemberId
+            },{
+              onConflict:"follower_id,following_id",
+              ignoreDuplicates:true
+            });
+
+          if(insertError) throw insertError;
+
+          isFollowing = true;
+        }
+      }
+
+      updateFollowButton();
+      updateBlockButton();
+    }
+
+    await refreshFollowCounts();
+
+    status.textContent = "✦ EXPLORING THE TYTANVERSE ✦";
+
+  }catch(error){
+
+    status.textContent = "SOMETHING WENT WRONG: "+error.message;
+    console.error(error);
+
+  }
+}
+
+loadMemberProfile();
+</script>
+
+</body>
+</html>

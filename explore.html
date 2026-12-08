@@ -1,0 +1,1914 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08080b">
+<title>Explore | TYTANVERSE</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+:root{
+  --bg:#08080b;
+  --panel:#111116;
+  --panel2:#17131e;
+  --line:#292431;
+  --text:#f5f2fa;
+  --muted:#92909e;
+  --purple:#a855f7;
+  --red:#ff3158;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  min-height:100%;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+}
+
+body{padding-bottom:85px}
+button,input{font:inherit}
+button{
+  -webkit-tap-highlight-color:transparent;
+  appearance:none;
+  -webkit-appearance:none;
+  cursor:pointer;
+  color:inherit;
+}
+button:focus-visible,
+a:focus-visible{
+  outline:2px solid #c084fc;
+  outline-offset:3px;
+}
+
+.page{
+  width:100%;
+  max-width:760px;
+  margin:auto;
+  padding:22px 16px 30px;
+}
+
+/* HEADER */
+
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+
+.eyebrow{
+  font-size:10px;
+  letter-spacing:2px;
+  color:#bd83f7;
+  font-weight:800;
+}
+
+h1{
+  font-size:27px;
+  letter-spacing:-.8px;
+  margin:3px 0 0;
+  font-weight:800;
+}
+
+.compass{
+  width:42px;
+  height:42px;
+  border:1px solid #39264b;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  color:#c084fc;
+  background:#17111f;
+  font-size:20px;
+}
+
+/* SEARCH BAR */
+
+.search{
+  min-height:50px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:0 14px;
+  transition:border-color .2s,box-shadow .2s;
+}
+
+.search:focus-within{
+  border-color:var(--purple);
+  box-shadow:0 0 12px rgba(168,85,247,.12);
+}
+
+.search-icon{
+  font-size:21px;
+  color:var(--purple);
+  flex-shrink:0;
+}
+
+.search input{
+  width:100%;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--text);
+  font-size:14px;
+}
+
+.search input::placeholder{color:#777482}
+
+.clear-search{
+  display:none;
+  width:28px;
+  height:28px;
+  flex:0 0 28px;
+  border:1px solid #49315d;
+  border-radius:50%;
+  background:#21172c;
+  color:#d8b4fe;
+  font-size:16px;
+  line-height:1;
+}
+
+.clear-search.visible{display:grid;place-items:center}
+
+/* MAIN EXPLORE TABS */
+
+.tabs{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:17px 0 21px;
+  scrollbar-width:none;
+}
+
+.tabs::-webkit-scrollbar{display:none}
+
+.tab{
+  flex:0 0 auto;
+  border:1px solid #49315d;
+  border-radius:999px;
+  background:#17111f;
+  color:#d2c0e5;
+  padding:10px 17px;
+  font-size:12px;
+  font-weight:700;
+  transition:.2s;
+}
+
+.tab.active{
+  background:linear-gradient(135deg,#7135a0,#39204f);
+  border-color:#a855f7;
+  color:#fff;
+  box-shadow:0 0 12px rgba(168,85,247,.18);
+}
+
+/* ADVANCED SEARCH */
+
+.search-results{
+  margin:4px 0 25px;
+}
+
+.search-results-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:5px 0 13px;
+}
+
+.search-results-title{
+  font-size:16px;
+  font-weight:800;
+}
+
+.search-results-count{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.search-filters{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:3px 0 15px;
+  scrollbar-width:none;
+}
+
+.search-filters::-webkit-scrollbar{display:none}
+
+.search-filter{
+  flex:0 0 auto;
+  padding:9px 15px;
+  border:1px solid #49315d;
+  border-radius:999px;
+  background:#17111f;
+  color:#d2c0e5;
+  font-size:11px;
+  font-weight:750;
+}
+
+.search-filter.active{
+  background:linear-gradient(135deg,#7135a0,#a855f7);
+  border-color:#c084fc;
+  color:#fff;
+  box-shadow:0 0 12px rgba(168,85,247,.2);
+}
+
+.search-group{
+  margin:18px 0 24px;
+}
+
+.search-group-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:11px;
+}
+
+.search-group-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:14px;
+  font-weight:800;
+}
+
+.search-group-icon{
+  color:#c084fc;
+  font-size:17px;
+}
+
+.search-group-count{
+  color:var(--muted);
+  font-size:10px;
+  font-weight:600;
+}
+
+.search-see-all{
+  border:0;
+  background:transparent;
+  color:#c084fc;
+  font-size:10px;
+  font-weight:800;
+  padding:5px 0 5px 8px;
+}
+
+.search-person{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-width:0;
+  padding:11px;
+  margin-bottom:8px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--panel);
+  color:inherit;
+  text-decoration:none;
+}
+
+.search-person-info{
+  min-width:0;
+  flex:1;
+}
+
+.search-person-name{
+  font-size:13px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+
+.search-person-detail{
+  margin-top:4px;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.search-person-arrow{
+  color:#c084fc;
+  font-size:17px;
+}
+
+.search-tag-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+}
+
+.search-tag{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 13px;
+  border:1px solid rgba(168,85,247,.32);
+  border-radius:13px;
+  background:linear-gradient(135deg,#191321,#111016);
+  color:#e5d4f7;
+  font-size:12px;
+  font-weight:750;
+}
+
+.search-tag span:last-child{
+  color:#c084fc;
+  font-size:10px;
+  font-weight:650;
+}
+
+.search-empty{
+  padding:28px 16px;
+  border:1px dashed #37313f;
+  border-radius:15px;
+  background:#0e0e13;
+  text-align:center;
+}
+
+.search-empty-icon{
+  font-size:27px;
+  color:#c084fc;
+  margin-bottom:9px;
+}
+
+.search-empty-title{
+  font-size:13px;
+  font-weight:800;
+}
+
+.search-empty-note{
+  margin-top:6px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
+
+/* SECTIONS */
+
+.section{margin:8px 0 28px}
+
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:13px;
+}
+
+h2{
+  font-size:16px;
+  margin:0;
+  font-weight:750;
+}
+
+.sub{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.see{
+  font-size:11px;
+  color:#c084fc;
+  font-weight:700;
+  text-decoration:none;
+}
+
+.empty{
+  border:1px dashed #37313f;
+  background:#0e0e13;
+  border-radius:15px;
+  padding:20px 15px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* TRENDING TOPICS */
+
+.topic-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.topic{
+  min-height:86px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:14px;
+  background:linear-gradient(135deg,#1b1424,#101014);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+  transition:.2s;
+}
+
+.topic:active{
+  transform:scale(.98);
+  border-color:var(--purple);
+}
+
+.trending-hashtag{cursor:pointer}
+.topic-icon{font-size:19px}
+.topic-name{font-size:13px;font-weight:750}
+
+.topic-note{
+  font-size:11px;
+  color:#c084fc;
+  font-weight:700;
+  margin-top:5px;
+  letter-spacing:.3px;
+}
+
+/* CREATORS */
+
+.creator-list{display:grid;gap:9px}
+
+.creator{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:12px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:15px;
+  min-width:0;
+}
+
+.avatar{
+  width:43px;
+  height:43px;
+  flex:0 0 43px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#292331;
+  display:grid;
+  place-items:center;
+  color:#c084fc;
+  font-weight:800;
+}
+
+.creator-name{
+  font-size:13px;
+  font-weight:750;
+  overflow-wrap:anywhere;
+  cursor:pointer;
+}
+
+.creator-avatar-link{
+  display:block;
+  flex:0 0 43px;
+  text-decoration:none;
+}
+
+.creator-profile-link{
+  color:inherit;
+  text-decoration:none;
+}
+
+.creator-profile-link:active{
+  color:#c084fc;
+}
+
+.creator-handle{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:4px;
+}
+
+.verified-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:15px;
+  height:15px;
+  margin-left:4px;
+  border-radius:50%;
+  background:#2196f3;
+  color:#fff;
+  font-size:11px;
+  font-weight:900;
+  vertical-align:middle;
+}
+
+.popular-badge{
+  display:inline-block;
+  margin-left:5px;
+  padding:3px 6px;
+  border-radius:6px;
+  background:rgba(168,85,247,.15);
+  border:1px solid rgba(168,85,247,.35);
+  color:#d8b4fe;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.5px;
+  vertical-align:middle;
+}
+
+/* FOLLOW BUTTONS */
+
+.explore-follow-btn{
+  margin-left:auto;
+  flex-shrink:0;
+  padding:9px 15px;
+  border:1px solid #a855f7;
+  border-radius:999px;
+  background:linear-gradient(135deg,#a855f7,#7025c9);
+  color:#fff;
+  font-size:11px;
+  font-weight:750;
+  box-shadow:0 0 12px rgba(168,85,247,.2);
+}
+
+.explore-follow-btn.following{
+  background:#17111f;
+  border-color:#7135a0;
+  color:#d8b4fe;
+  box-shadow:none;
+}
+
+.explore-follow-btn:disabled{opacity:.6}
+
+/* POSTS */
+
+.post-card{
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:16px;
+  padding:13px;
+  margin-bottom:10px;
+  overflow:hidden;
+}
+
+.post-top{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-bottom:10px;
+}
+
+.post-content{
+  font-size:13px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.post-media{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  margin-top:10px;
+}
+
+.post-media img{
+  width:100%;
+  max-height:230px;
+  object-fit:cover;
+  border-radius:10px;
+  background:#09090d;
+}
+
+.post-meta{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:10px;
+}
+
+/* VIDEOS */
+
+.video-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.video-card{
+  border:1px solid var(--line);
+  background:var(--panel);
+  border-radius:15px;
+  padding:0;
+  margin:0;
+  overflow:hidden;
+  text-decoration:none;
+  color:inherit;
+  display:block;
+}
+
+.video-thumb{
+  width:100%;
+  aspect-ratio:3/4;
+  object-fit:cover;
+  display:block;
+  background:#111;
+}
+
+.video-info{padding:10px}
+
+.video-caption{
+  font-size:12px;
+  line-height:1.4;
+  max-height:34px;
+  overflow:hidden;
+}
+
+.video-views{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+/* CATEGORIES */
+
+.category-row{
+  display:flex;
+  gap:9px;
+  overflow-x:auto;
+  padding:3px 1px 10px;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+
+.category-row::-webkit-scrollbar{display:none}
+
+.category{
+  flex:0 0 auto;
+  white-space:nowrap;
+  border:1px solid rgba(168,85,247,.32);
+  border-radius:999px;
+  padding:10px 17px;
+  background:linear-gradient(135deg,#191321,#111016);
+  color:#d2c0e5;
+  font-size:11px;
+  font-weight:700;
+  transition:all .22s ease;
+}
+
+.category:active{transform:scale(.96)}
+
+.category.active{
+  background:linear-gradient(135deg,#7135a0,#a855f7);
+  border-color:#c084fc;
+  color:#fff;
+  box-shadow:0 0 14px rgba(168,85,247,.3);
+}
+
+/* CATEGORY CLEAR */
+
+.clear-category{
+  display:none;
+  margin:9px 0 0;
+  padding:7px 12px;
+  border:1px solid rgba(255,49,88,.35);
+  border-radius:999px;
+  background:rgba(255,49,88,.08);
+  color:#ff8298;
+  font-size:10px;
+  font-weight:700;
+}
+
+.clear-category.visible{display:inline-block}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav{
+  position:fixed;
+  z-index:20;
+  left:0;
+  right:0;
+  bottom:0;
+  height:68px;
+  padding:7px 5px calc(7px + env(safe-area-inset-bottom));
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  background:rgba(10,10,14,.97);
+  border-top:1px solid var(--line);
+  backdrop-filter:blur(16px);
+}
+
+.bottom-nav a,
+.bottom-nav button{
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  text-decoration:none;
+  color:#85818f;
+  background:none;
+  border:0;
+  font-size:9px;
+  font-weight:650;
+  padding:0;
+}
+
+.bottom-nav a span,
+.bottom-nav button span{
+  font-size:19px;
+  line-height:20px;
+}
+
+.bottom-nav .current{color:#c084fc}
+
+.hidden{display:none!important}
+
+@media(min-width:600px){
+  .page{padding-top:30px}
+  .topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+
+<body>
+
+<main class="page">
+
+<header class="top">
+  <div>
+    <div class="eyebrow">TYTANVERSE</div>
+    <h1>Explore</h1>
+  </div>
+  <div class="compass">✧</div>
+</header>
+
+<!-- SEARCH BAR -->
+
+<label class="search">
+  <span class="search-icon">⌕</span>
+  <input id="exploreSearch" type="search"
+    placeholder="Search people, posts, videos, hashtags..."
+    autocomplete="off">
+  <button class="clear-search" id="clearSearch"
+    type="button" aria-label="Clear search">×</button>
+</label>
+
+<nav class="tabs" aria-label="Explore sections">
+  <button class="tab active" data-tab="for-you" type="button">For You</button>
+  <button class="tab" data-tab="trending" type="button">Trending</button>
+  <button class="tab" data-tab="videos" type="button">Videos</button>
+  <button class="tab" data-tab="people" type="button">People</button>
+</nav>
+
+<!-- ADVANCED SEARCH RESULTS -->
+
+<section class="search-results hidden" id="searchResults">
+
+  <div class="search-results-head">
+    <div>
+      <div class="search-results-title">Search results</div>
+      <div class="search-results-count" id="searchResultsCount">
+        Search TYTANVERSE
+      </div>
+    </div>
+  </div>
+
+  <div class="search-filters" id="searchFilters">
+    <button class="search-filter active" data-search-filter="all" type="button">All</button>
+    <button class="search-filter" data-search-filter="people" type="button">People</button>
+    <button class="search-filter" data-search-filter="posts" type="button">Posts</button>
+    <button class="search-filter" data-search-filter="videos" type="button">Videos</button>
+    <button class="search-filter" data-search-filter="hashtags" type="button">Hashtags</button>
+  </div>
+
+  <div id="searchResultsContent"></div>
+
+</section>
+
+<!-- NORMAL EXPLORE CONTENT -->
+
+<section class="section" id="topicsSection">
+  <div class="section-head">
+    <div>
+      <h2>Trending topics</h2>
+      <div class="sub">Discover what people are talking about</div>
+    </div>
+  </div>
+
+  <div class="topic-grid" id="trendingTopics">
+    <div class="empty">Discovering trending hashtags…</div>
+  </div>
+</section>
+
+<section class="section" id="peopleSection">
+  <div class="section-head">
+    <div>
+      <h2>Popular creators</h2>
+      <div class="sub">Meet people in the TYTANVERSE community</div>
+    </div>
+  </div>
+
+  <div id="creators" class="creator-list">
+    <div class="empty">Loading creators…</div>
+  </div>
+</section>
+
+<section class="section" id="videosSection">
+  <div class="section-head">
+    <div>
+      <h2>Popular videos</h2>
+      <div class="sub">Discover videos from the community</div>
+    </div>
+    <a class="see" href="video.html">Open Stream</a>
+  </div>
+
+  <div id="videos" class="video-grid">
+    <div class="empty">Loading videos…</div>
+  </div>
+</section>
+
+<section class="section" id="postsSection">
+  <div class="section-head">
+    <div>
+      <h2>Popular posts</h2>
+      <div class="sub">Explore conversations and ideas</div>
+    </div>
+  </div>
+
+  <div id="posts">
+    <div class="empty">Loading posts…</div>
+  </div>
+</section>
+
+<section class="section" id="categoriesSection">
+  <div class="section-head">
+    <div>
+      <h2>Explore categories</h2>
+      <div class="sub">Choose what interests you</div>
+    </div>
+  </div>
+
+  <div class="category-row" id="exploreCategories">
+    <button class="category" data-category="Education" type="button">Education</button>
+    <button class="category" data-category="Sports" type="button">Sports</button>
+    <button class="category" data-category="Fashion" type="button">Fashion</button>
+    <button class="category" data-category="Photography" type="button">Photography</button>
+    <button class="category" data-category="Comedy" type="button">Comedy</button>
+    <button class="category" data-category="Lifestyle" type="button">Lifestyle</button>
+  </div>
+
+  <button class="clear-category" id="clearCategory" type="button">
+    ✕ Clear category filter
+  </button>
+</section>
+
+</main>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="dashboard.html"><span>⌂</span>Home</a>
+  <a class="current" href="explore.html"><span>⌕</span>Explore</a>
+  <a href="video.html"><span>▶</span>Stream</a>
+  <a href="saved.html"><span>☆</span>Saved</a>
+  <button type="button" id="createBtn"><span>＋</span>Create</button>
+  <a href="notifications.html"><span>♧</span>Activity</a>
+  <a href="profile.html"><span>◉</span>Profile</a>
+</nav>
+
+<script>
+"use strict";
+
+const exploreClient =
+  window.supabaseClient ||
+  (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+
+const $ = id => document.getElementById(id);
+
+let exploreData = {
+  creators: [],
+  videos: [],
+  posts: [],
+  trending: []
+};
+
+let activeTab = "for-you";
+let activeCategory = "";
+let activeSearchFilter = "all";
+
+const normalSections = [
+  "topicsSection",
+  "peopleSection",
+  "videosSection",
+  "postsSection",
+  "categoriesSection"
+];
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+function initials(name) {
+  return (name || "T").trim().slice(0, 1).toUpperCase();
+}
+
+function avatarMarkup(person) {
+  return person.avatar
+    ? `<img class="avatar" src="${escapeHtml(person.avatar)}" alt="">`
+    : `<div class="avatar">${escapeHtml(initials(person.username))}</div>`;
+}
+
+function showEmpty(target, message) {
+  const element = $(target);
+  if (element) {
+    element.innerHTML =
+      `<div class="empty">${escapeHtml(message)}</div>`;
+  }
+}
+
+function hideNormalSections(hidden) {
+  normalSections.forEach(id => {
+    const section = $(id);
+    if (section) section.classList.toggle("hidden", hidden);
+  });
+}
+
+/* LOAD EXPLORE DATA */
+
+async function loadExplore() {
+  if (!exploreClient) {
+    ["creators", "videos", "posts"].forEach(id =>
+      showEmpty(id, "Supabase connection unavailable. Check supabase.js.")
+    );
+    return;
+  }
+
+  try {
+    const { data: authData, error: authError } =
+      await exploreClient.auth.getUser();
+
+    if (authError) throw authError;
+
+    if (!authData?.user) {
+      throw new Error("Please log in to explore TYTANVERSE.");
+    }
+
+    window.exploreCurrentUserId = authData.user.id;
+
+    const [postsRes, videosRes, profilesRes, followsRes] =
+      await Promise.all([
+        exploreClient.from("posts")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(30),
+
+        exploreClient.from("videos")
+          .select("id,user_id,video_path,caption,created_at,views_count")
+          .eq("is_published", true)
+          .order("views_count", { ascending: false })
+          .limit(20),
+
+        exploreClient.from("profiles")
+          .select("id,username,avatar_url")
+          .limit(40),
+
+        exploreClient.from("follows")
+          .select("follower_id,following_id")
+      ]);
+
+    if (postsRes.error) throw postsRes.error;
+    if (videosRes.error) throw videosRes.error;
+    if (profilesRes.error) throw profilesRes.error;
+    if (followsRes.error) throw followsRes.error;
+
+    window.exploreFollowedIds = new Set();
+    window.exploreFollowerCounts = {};
+
+    (followsRes.data || []).forEach(follow => {
+      window.exploreFollowerCounts[follow.following_id] =
+        (window.exploreFollowerCounts[follow.following_id] || 0) + 1;
+
+      if (follow.follower_id === authData.user.id) {
+        window.exploreFollowedIds.add(follow.following_id);
+      }
+    });
+
+    const rawPosts = postsRes.data || [];
+    const rawVideos = videosRes.data || [];
+    const people = profilesRes.data || [];
+
+    const profileIds = [
+      ...new Set([
+        ...rawPosts.map(p => p.user_id),
+        ...rawVideos.map(v => v.user_id)
+      ])
+    ];
+
+    const profileMap = {};
+
+    people.forEach(p => {
+      profileMap[p.id] = p;
+    });
+
+    const missingIds = profileIds.filter(id => !profileMap[id]);
+
+    if (missingIds.length) {
+      const { data, error } = await exploreClient
+        .from("profiles")
+        .select("id,username,avatar_url")
+        .in("id", missingIds);
+
+      if (error) throw error;
+
+      (data || []).forEach(p => {
+        profileMap[p.id] = p;
+      });
+    }
+
+    const avatarPaths = [
+      ...new Set(
+        Object.values(profileMap)
+          .map(p => p.avatar_url)
+          .filter(Boolean)
+      )
+    ];
+
+    const avatarMap = {};
+
+    await Promise.all(avatarPaths.map(async path => {
+      const { data } = await exploreClient.storage
+        .from("avatars")
+        .createSignedUrl(path, 3600);
+
+      if (data?.signedUrl) {
+        avatarMap[path] = data.signedUrl;
+      }
+    }));
+
+    Object.values(profileMap).forEach(p => {
+      p.signedAvatar = avatarMap[p.avatar_url] || null;
+    });
+
+    const { data: mediaRows, error: mediaError } =
+      await exploreClient.from("post_media")
+        .select("id,post_id,media_url,media_type,caption");
+
+    if (mediaError) throw mediaError;
+
+    const media = mediaRows || [];
+
+    await Promise.all(media.map(async item => {
+      const { data } = await exploreClient.storage
+        .from("post-media")
+        .createSignedUrl(item.media_url, 3600);
+
+      item.signedUrl = data?.signedUrl || null;
+    }));
+
+    const videoPaths = [
+      ...new Set(rawVideos.map(v => v.video_path).filter(Boolean))
+    ];
+
+    const videoUrlMap = {};
+
+    await Promise.all(videoPaths.map(async path => {
+      const { data } = await exploreClient.storage
+        .from("stream-videos")
+        .createSignedUrl(path, 3600);
+
+      if (data?.signedUrl) {
+        videoUrlMap[path] = data.signedUrl;
+      }
+    }));
+
+    const postLikeCounts = {};
+
+    const likesRes = await exploreClient
+      .from("post_likes")
+      .select("post_id");
+
+    if (!likesRes.error) {
+      (likesRes.data || []).forEach(like => {
+        postLikeCounts[like.post_id] =
+          (postLikeCounts[like.post_id] || 0) + 1;
+      });
+    } else {
+      console.warn("Post popularity counts unavailable:", likesRes.error);
+    }
+
+    exploreData.creators = people.map(p => ({
+      id: p.id,
+      username: p.username || "TYTANVERSE MEMBER",
+      avatar: avatarMap[p.avatar_url] || null
+    }));
+
+    exploreData.videos = rawVideos.map(v => ({
+      ...v,
+      videoUrl: videoUrlMap[v.video_path] || null,
+      author: profileMap[v.user_id]?.username || "TYTANVERSE MEMBER"
+    }));
+
+    exploreData.posts = rawPosts.map(p => ({
+      ...p,
+      author: profileMap[p.user_id]?.username || "TYTANVERSE MEMBER",
+      avatar: profileMap[p.user_id]?.signedAvatar || null,
+      media: media.filter(m => m.post_id === p.id && m.signedUrl),
+      likes: postLikeCounts[p.id] || 0
+    }));
+
+    renderExplore();
+
+  } catch (error) {
+    console.error("Explore load error:", error);
+
+    const message = error?.message || "Something went wrong.";
+
+    ["creators", "videos", "posts", "trendingTopics"].forEach(id =>
+      showEmpty(id, message)
+    );
+
+    const searchContent = $("searchResultsContent");
+    if (searchContent) {
+      searchContent.innerHTML =
+        `<div class="empty">${escapeHtml(message)}</div>`;
+    }
+  }
+}
+
+/* CREATORS */
+
+
+function renderCreators() {
+  const box = $("creators");
+  if (!box) return;
+
+  const q = $("exploreSearch").value.trim().toLowerCase();
+
+  const creators = exploreData.creators
+    .map(user => ({
+      ...user,
+      followers: window.exploreFollowerCounts?.[user.id] || 0,
+      following: window.exploreFollowedIds?.has(user.id) || false
+    }))
+    .filter(user =>
+      user.username.toLowerCase().includes(q)
+    )
+    .sort((a, b) => b.followers - a.followers);
+
+  box.innerHTML = creators.length
+    ? creators.map((user, index) => `
+      <div class="creator">
+
+        <a class="creator-avatar-link"
+           href="member-profile.html?id=${encodeURIComponent(user.id)}">
+          ${avatarMarkup(user)}
+        </a>
+
+        <div style="min-width:0;flex:1">
+          <div class="creator-name">
+            <a class="creator-profile-link"
+               href="member-profile.html?id=${encodeURIComponent(user.id)}">
+              ${escapeHtml(user.username)}
+            </a>
+
+            ${index < 3 ? `
+              <span class="verified-badge">✓</span>
+              <span class="popular-badge">POPULAR</span>
+            ` : ""}
+          </div>
+
+          <div class="creator-handle">
+            ${user.followers} followers
+          </div>
+        </div>
+
+        <button
+          class="explore-follow-btn ${user.following ? "following" : ""}"
+          data-follow-user="${escapeHtml(user.id)}"
+          type="button">
+          ${user.following ? "Following" : "Follow"}
+        </button>
+      </div>
+    `).join("")
+    : '<div class="empty">No creators found.</div>';
+}
+
+
+/* FOLLOW AND UNFOLLOW */
+
+async function toggleExploreFollow(targetUserId, button) {
+  const followedIds = window.exploreFollowedIds;
+  const currentUserId = window.exploreCurrentUserId;
+
+  if (!followedIds || !currentUserId ||
+      targetUserId === currentUserId || button.disabled) {
+    return;
+  }
+
+  const isFollowing = followedIds.has(targetUserId);
+
+  button.disabled = true;
+  button.textContent = isFollowing ? "Updating..." : "Following...";
+
+  try {
+    if (isFollowing) {
+      const { error } = await exploreClient
+        .from("follows")
+        .delete()
+        .eq("follower_id", currentUserId)
+        .eq("following_id", targetUserId);
+
+      if (error) throw error;
+
+      followedIds.delete(targetUserId);
+
+      window.exploreFollowerCounts[targetUserId] = Math.max(
+        0,
+        (window.exploreFollowerCounts[targetUserId] || 0) - 1
+      );
+
+    } else {
+      const { error } = await exploreClient
+        .from("follows")
+        .insert({
+          follower_id: currentUserId,
+          following_id: targetUserId
+        });
+
+      if (error) throw error;
+
+      followedIds.add(targetUserId);
+
+      window.exploreFollowerCounts[targetUserId] =
+        (window.exploreFollowerCounts[targetUserId] || 0) + 1;
+    }
+
+    renderCreators();
+    if ($("exploreSearch").value.trim()) renderAdvancedSearch();
+
+  } catch (error) {
+    console.error("Explore follow error:", error);
+
+    button.disabled = false;
+    button.textContent = isFollowing ? "Following" : "Follow";
+
+    alert("Follow update failed: " + error.message);
+  }
+}
+
+/* VIDEOS */
+
+function renderVideos() {
+  const box = $("videos");
+  if (!box) return;
+
+  const q = $("exploreSearch").value.trim().toLowerCase();
+
+  const rows = exploreData.videos.filter(v =>
+    (v.caption || "").toLowerCase().includes(q) ||
+    (v.author || "").toLowerCase().includes(q)
+  );
+
+  box.innerHTML = rows.length
+    ? rows.map(v => `
+      <a class="video-card"
+         href="video.html"
+         style="color:inherit">
+
+        ${v.videoUrl ? `
+          <video class="video-thumb"
+                 src="${escapeHtml(v.videoUrl)}"
+                 muted
+                 playsinline
+                 preload="metadata"></video>
+        ` : '<div class="video-thumb"></div>'}
+
+        <div class="video-info">
+          <div class="video-caption">
+            ${escapeHtml(v.caption || "Video by " + v.author)}
+          </div>
+
+          <div class="video-views">
+            ${Number(v.views_count || 0).toLocaleString()} views
+          </div>
+        </div>
+      </a>
+    `).join("")
+    : '<div class="empty">No videos found.</div>';
+}
+
+/* POST CARD */
+
+function createPostCard(p) {
+  return `
+    <article class="post-card">
+
+      <div class="post-top">
+        ${avatarMarkup({
+          username: p.author,
+          avatar: p.avatar
+        })}
+
+        <div>
+          <div class="creator-name">
+  <a class="creator-profile-link"
+     href="member-profile.html?id=${encodeURIComponent(p.user_id)}">
+    ${escapeHtml(p.author)}
+  </a>
+</div>
+          <div class="creator-handle">
+            ${p.created_at
+              ? new Date(p.created_at).toLocaleDateString()
+              : ""}
+          </div>
+        </div>
+      </div>
+
+      <div class="post-content">
+        ${escapeHtml(p.content || "")}
+      </div>
+
+      ${p.media?.length ? `
+        <div class="post-media">
+          ${p.media.map(m => `
+            <img
+              src="${escapeHtml(m.signedUrl)}"
+              alt="${escapeHtml(m.caption || "Post media")}"
+              loading="lazy">
+          `).join("")}
+        </div>
+      ` : ""}
+
+      <div class="post-meta">
+        ${Number(p.likes || 0).toLocaleString()} likes · TYTANVERSE community post
+      </div>
+    </article>
+  `;
+}
+
+/* POSTS AND CATEGORY FILTERING */
+
+function renderPosts() {
+  const box = $("posts");
+  if (!box) return;
+
+  const q = $("exploreSearch").value.trim().toLowerCase();
+
+  const categoryKeywords = {
+    Education: ["education", "school", "study", "learning", "science", "books"],
+    Sports: ["sports", "football", "basketball", "tennis", "fitness"],
+    Fashion: ["fashion", "style", "clothes", "outfit", "design"],
+    Photography: ["photography", "photo", "camera", "picture", "portrait"],
+    Comedy: ["comedy", "funny", "joke", "humor", "laugh"],
+    Lifestyle: ["lifestyle", "travel", "food", "daily", "life"]
+  };
+
+  const keywords = categoryKeywords[activeCategory] || [];
+
+  const rows = exploreData.posts
+    .filter(p => {
+      const content = (p.content || "").toLowerCase();
+      const author = (p.author || "").toLowerCase();
+
+      const matchesSearch =
+        !q || content.includes(q) || author.includes(q);
+
+      const matchesCategory =
+        !activeCategory ||
+        keywords.some(word => content.includes(word));
+
+      return matchesSearch && matchesCategory;
+    })
+    .slice()
+    .sort((a, b) =>
+      (b.likes || 0) - (a.likes || 0) ||
+      new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    );
+
+  box.innerHTML = rows.length
+    ? rows.map(createPostCard).join("")
+    : '<div class="empty">No posts found for this search or category.</div>';
+}
+
+/* TRENDING HASHTAGS */
+
+function getAllHashtags() {
+  const counts = {};
+
+  (exploreData.posts || []).forEach(post => {
+    const content = post.content || "";
+    const hashtags = content.match(/#[\p{L}\p{N}_]+/gu) || [];
+
+    hashtags.forEach(tag => {
+      const normalized = tag.toLowerCase();
+      counts[normalized] = (counts[normalized] || 0) + 1;
+    });
+  });
+
+  return Object.entries(counts)
+    .map(([tag, count]) => ({tag, count}))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+}
+
+function buildTrendingHashtags() {
+  exploreData.trending = getAllHashtags().slice(0, 12);
+}
+
+function renderTrendingHashtags() {
+  const container = $("trendingTopics");
+  const trends = exploreData.trending || [];
+
+  if (!container) return;
+
+  if (!trends.length) {
+    container.innerHTML =
+      '<div class="empty">No trending hashtags yet. Start a conversation with a hashtag!</div>';
+    return;
+  }
+
+  container.innerHTML = trends.map(item => `
+    <article class="topic trending-hashtag"
+             data-tag="${escapeHtml(item.tag)}">
+
+      <div class="topic-icon">#</div>
+
+      <div>
+        <div class="topic-name">${escapeHtml(item.tag)}</div>
+        <div class="topic-note">
+          ${item.count} ${item.count === 1 ? "post" : "posts"}
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  container.querySelectorAll(".trending-hashtag").forEach(topic => {
+    topic.addEventListener("click", () => {
+      activeCategory = "";
+      updateCategoryButtons();
+
+      $("exploreSearch").value = topic.dataset.tag;
+      updateClearSearchButton();
+
+      activeSearchFilter = "all";
+      updateSearchFilters();
+
+      renderExplore();
+      $("searchResults").scrollIntoView({
+        behavior:"smooth",
+        block:"start"
+      });
+    });
+  });
+}
+
+/* ADVANCED SEARCH HELPERS */
+
+function getSearchMatches() {
+  const q = $("exploreSearch").value.trim().toLowerCase();
+
+  if (!q) {
+    return {
+      people:[],
+      posts:[],
+      videos:[],
+      hashtags:[]
+    };
+  }
+
+  const people = exploreData.creators
+    .filter(person =>
+      (person.username || "").toLowerCase().includes(q)
+    )
+    .map(person => ({
+      ...person,
+      followers:window.exploreFollowerCounts?.[person.id] || 0
+    }))
+    .sort((a,b) => b.followers - a.followers);
+
+  const posts = exploreData.posts.filter(post =>
+    (post.content || "").toLowerCase().includes(q) ||
+    (post.author || "").toLowerCase().includes(q)
+  );
+
+  const videos = exploreData.videos.filter(video =>
+    (video.caption || "").toLowerCase().includes(q) ||
+    (video.author || "").toLowerCase().includes(q)
+  );
+
+  const hashtags = getAllHashtags().filter(item =>
+    item.tag.toLowerCase().includes(q.replace(/^#/, ""))
+  );
+
+  return {people,posts,videos,hashtags};
+}
+
+function updateSearchFilters() {
+  document.querySelectorAll("[data-search-filter]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.searchFilter === activeSearchFilter
+    );
+  });
+}
+
+function updateClearSearchButton() {
+  const clearButton = $("clearSearch");
+  if (!clearButton) return;
+
+  clearButton.classList.toggle(
+    "visible",
+    Boolean($("exploreSearch").value.trim())
+  );
+}
+
+function searchGroup(title, icon, type, count, content) {
+  if (!count) return "";
+
+  return `
+    <section class="search-group">
+      <div class="search-group-head">
+        <div class="search-group-title">
+          <span class="search-group-icon">${icon}</span>
+          ${title}
+          <span class="search-group-count">${count}</span>
+        </div>
+        ${activeSearchFilter === "all" && count > 3 ? `
+          <button class="search-see-all"
+                  type="button"
+                  data-show-search-type="${type}">
+            See all
+          </button>
+        ` : ""}
+      </div>
+      ${content}
+    </section>
+  `;
+}
+
+function renderSearchPeople(people) {
+  return people.map(person => `
+    <a class="search-person"
+       href="member-profile.html?id=${encodeURIComponent(person.id)}">
+
+      ${avatarMarkup(person)}
+
+      <div class="search-person-info">
+        <div class="search-person-name">
+          ${escapeHtml(person.username)}
+        </div>
+        <div class="search-person-detail">
+          ${Number(person.followers || 0).toLocaleString()} followers
+        </div>
+      </div>
+
+      <span class="search-person-arrow">›</span>
+    </a>
+  `).join("");
+}
+
+function renderSearchVideos(videos) {
+  return `
+    <div class="video-grid">
+      ${videos.map(video => `
+        <a class="video-card" href="video.html">
+
+          ${video.videoUrl ? `
+            <video class="video-thumb"
+                   src="${escapeHtml(video.videoUrl)}"
+                   muted
+                   playsinline
+                   preload="metadata"></video>
+          ` : '<div class="video-thumb"></div>'}
+
+          <div class="video-info">
+            <div class="video-caption">
+              ${escapeHtml(video.caption || "Video by " + video.author)}
+            </div>
+            <div class="video-views">
+              ${escapeHtml(video.author)} ·
+              ${Number(video.views_count || 0).toLocaleString()} views
+            </div>
+          </div>
+        </a>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderSearchHashtags(hashtags) {
+  return `
+    <div class="search-tag-list">
+      ${hashtags.map(item => `
+        <button class="search-tag"
+                type="button"
+                data-search-tag="${escapeHtml(item.tag)}">
+          <span>${escapeHtml(item.tag)}</span>
+          <span>${item.count} posts</span>
+        </button>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderAdvancedSearch() {
+  const query = $("exploreSearch").value.trim();
+  const results = $("searchResults");
+  const content = $("searchResultsContent");
+
+  if (!results || !content) return;
+
+  if (!query) {
+    results.classList.add("hidden");
+    hideNormalSections(false);
+    return;
+  }
+
+  results.classList.remove("hidden");
+  hideNormalSections(true);
+
+  const matches = getSearchMatches();
+
+  const total =
+    matches.people.length +
+    matches.posts.length +
+    matches.videos.length +
+    matches.hashtags.length;
+
+  $("searchResultsCount").textContent =
+    `${total} ${total === 1 ? "result" : "results"} for "${query}"`;
+
+  updateSearchFilters();
+
+  const showAll = activeSearchFilter === "all";
+  const showPeople = showAll || activeSearchFilter === "people";
+  const showPosts = showAll || activeSearchFilter === "posts";
+  const showVideos = showAll || activeSearchFilter === "videos";
+  const showHashtags = showAll || activeSearchFilter === "hashtags";
+
+  let html = "";
+
+  if (showPeople && matches.people.length) {
+    const items = showAll
+      ? matches.people.slice(0,3)
+      : matches.people;
+
+    html += searchGroup(
+      "People",
+      "◉",
+      "people",
+      matches.people.length,
+      renderSearchPeople(items)
+    );
+  }
+
+  if (showPosts && matches.posts.length) {
+    const items = showAll
+      ? matches.posts.slice(0,3)
+      : matches.posts;
+
+    html += searchGroup(
+      "Posts",
+      "▤",
+      "posts",
+      matches.posts.length,
+      items.map(createPostCard).join("")
+    );
+  }
+
+  if (showVideos && matches.videos.length) {
+    const items = showAll
+      ? matches.videos.slice(0,4)
+      : matches.videos;
+
+    html += searchGroup(
+      "Videos",
+      "▶",
+      "videos",
+      matches.videos.length,
+      renderSearchVideos(items)
+    );
+  }
+
+  if (showHashtags && matches.hashtags.length) {
+    const items = showAll
+      ? matches.hashtags.slice(0,6)
+      : matches.hashtags;
+
+    html += searchGroup(
+      "Hashtags",
+      "#",
+      "hashtags",
+      matches.hashtags.length,
+      renderSearchHashtags(items)
+    );
+  }
+
+  if (!html) {
+    content.innerHTML = `
+      <div class="search-empty">
+        <div class="search-empty-icon">⌕</div>
+        <div class="search-empty-title">No results found</div>
+        <div class="search-empty-note">
+          Try another username, word, video caption or hashtag.
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  content.innerHTML = html;
+}
+
+/* SEARCH FILTER EVENTS */
+
+document.querySelectorAll("[data-search-filter]").forEach(button => {
+  button.addEventListener("click", () => {
+    activeSearchFilter = button.dataset.searchFilter;
+    renderAdvancedSearch();
+  });
+});
+
+/* SEARCH RESULT ACTIONS */
+
+$("searchResultsContent").addEventListener("click", event => {
+  const seeAllButton = event.target.closest("[data-show-search-type]");
+
+  if (seeAllButton) {
+    activeSearchFilter = seeAllButton.dataset.showSearchType;
+    renderAdvancedSearch();
+    return;
+  }
+
+  const tagButton = event.target.closest("[data-search-tag]");
+
+  if (tagButton) {
+    $("exploreSearch").value = tagButton.dataset.searchTag;
+    activeSearchFilter = "all";
+    updateClearSearchButton();
+    renderAdvancedSearch();
+  }
+});
+
+/* CATEGORY FILTERS */
+
+function updateCategoryButtons() {
+  document.querySelectorAll("[data-category]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.category === activeCategory
+    );
+  });
+
+  $("clearCategory").classList.toggle(
+    "visible",
+    Boolean(activeCategory)
+  );
+}
+
+document.querySelectorAll("[data-category]").forEach(button => {
+  button.addEventListener("click", () => {
+    const selected = button.dataset.category;
+
+    activeCategory =
+      activeCategory === selected ? "" : selected;
+
+    activeTab = "for-you";
+
+    $("exploreSearch").value = "";
+    activeSearchFilter = "all";
+    updateClearSearchButton();
+    updateSearchFilters();
+    updateCategoryButtons();
+    updateTabs();
+    renderExplore();
+
+    $("postsSection").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+  });
+});
+
+$("clearCategory").addEventListener("click", () => {
+  activeCategory = "";
+  updateCategoryButtons();
+  renderPosts();
+});
+
+/* EXPLORE TABS */
+
+function updateTabs() {
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle(
+      "active",
+      tab.dataset.tab === activeTab
+    );
+  });
+}
+
+function renderExplore() {
+  const query = $("exploreSearch").value.trim();
+
+  if (query) {
+    renderAdvancedSearch();
+    return;
+  }
+
+  $("searchResults").classList.add("hidden");
+  hideNormalSections(false);
+
+  buildTrendingHashtags();
+  renderTrendingHashtags();
+
+  renderCreators();
+  renderVideos();
+  renderPosts();
+
+  const sections = {
+    "for-you": [
+      "topicsSection",
+      "peopleSection",
+      "videosSection",
+      "postsSection",
+      "categoriesSection"
+    ],
+    "trending": [
+      "topicsSection",
+      "postsSection",
+      "videosSection"
+    ],
+    "videos": [
+      "videosSection"
+    ],
+    "people": [
+      "peopleSection"
+    ]
+  };
+
+  const visible = sections[activeTab] || sections["for-you"];
+
+  normalSections.forEach(id => {
+    const section = $(id);
+    if (section) {
+      section.classList.toggle("hidden", !visible.includes(id));
+    }
+  });
+}
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    activeTab = tab.dataset.tab;
+    updateTabs();
+    renderExplore();
+  });
+});
+
+/* LIVE SEARCH */
+
+$("exploreSearch").addEventListener("input", () => {
+  activeSearchFilter = "all";
+  updateClearSearchButton();
+  updateSearchFilters();
+  renderExplore();
+});
+
+/* CLEAR SEARCH */
+
+$("clearSearch").addEventListener("click", () => {
+  $("exploreSearch").value = "";
+  activeSearchFilter = "all";
+  updateClearSearchButton();
+  updateSearchFilters();
+  renderExplore();
+  $("exploreSearch").focus();
+});
+
+/* FOLLOW BUTTON EVENT */
+
+$("creators").addEventListener("click", event => {
+  const button = event.target.closest("[data-follow-user]");
+  if (!button) return;
+
+  toggleExploreFollow(button.dataset.followUser, button);
+});
+
+/* CREATE BUTTON */
+
+$("createBtn").addEventListener("click", () => {
+  window.location.href = "dashboard.html";
+});
+
+/* START */
+
+loadExplore();
+</script>
+
+</body>
+</html>

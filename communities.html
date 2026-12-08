@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08060f">
+<title>TYTANVERSE — Communities</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+:root{
+  --bg:#08060f;
+  --panel:#120d1d;
+  --panel2:#191126;
+  --purple:#b66cff;
+  --red:#ff4268;
+  --text:#f7f1ff;
+  --muted:#a99bb8;
+  --line:rgba(190,130,255,.18);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 90% 0%,rgba(145,55,210,.13),transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:10;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:15px 17px;
+  background:rgba(8,6,15,.94);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(15px);
+}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:18px}
+.brand span{color:var(--purple)}
+.back{
+  color:var(--muted);
+  text-decoration:none;
+  font-size:13px;
+  padding:9px 12px;
+  border:1px solid var(--line);
+  border-radius:20px;
+}
+main{width:min(100%,680px);margin:auto;padding:20px 15px 100px}
+.hero{
+  padding:22px 19px;
+  border:1px solid rgba(182,108,255,.25);
+  border-radius:20px;
+  background:linear-gradient(135deg,#21132f,#130d20 65%,#241020);
+  box-shadow:0 10px 35px rgba(0,0,0,.25);
+}
+.eyebrow{color:var(--purple);font-size:10px;font-weight:bold;letter-spacing:2px}
+.hero h1{font-size:27px;margin:9px 0}
+.hero p{color:#c0b3cc;font-size:13px;line-height:1.6;margin:0}
+.hero-actions{display:flex;gap:10px;margin-top:18px}
+.primary,.secondary{
+  border:0;border-radius:12px;padding:12px 15px;
+  font-size:12px;font-weight:bold;
+}
+.primary{
+  color:white;
+  background:linear-gradient(110deg,#9d4de8,#e23e70);
+  box-shadow:0 5px 18px rgba(173,66,210,.2);
+}
+.secondary{color:#e5d5f4;background:#251932;border:1px solid var(--line)}
+.section-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin:26px 2px 13px;
+}
+.section-head h2{font-size:17px;margin:0}
+.section-head small{color:var(--muted);font-size:11px}
+.search-wrap{margin-top:17px}
+.search{
+  width:100%;padding:14px 15px;color:white;
+  background:#120d1d;border:1px solid var(--line);
+  border-radius:13px;outline:none;
+}
+.search:focus,.field:focus{border-color:var(--purple)}
+.community-list{display:flex;flex-direction:column;gap:12px}
+.community-card{
+  background:linear-gradient(145deg,#171022,#100c18);
+  border:1px solid var(--line);border-radius:17px;padding:16px;
+}
+.card-top{display:flex;align-items:flex-start;gap:12px}
+.community-symbol{
+  position:relative;width:47px;height:47px;flex-shrink:0;
+  border-radius:14px;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(145deg,#47205e,#28152f);
+  border:1px solid rgba(190,130,255,.3);
+}
+.community-notification-dot{
+  position:absolute;top:-4px;right:-4px;width:10px;height:10px;
+  border-radius:50%;background:#ff4268;border:2px solid #120d1d;
+  box-shadow:0 0 7px #ff4268,0 0 13px #b66cff;
+}
+.card-info{flex:1;min-width:0}
+.card-info h3{margin:2px 0 5px;font-size:15px;overflow-wrap:anywhere}
+.card-info p{color:var(--muted);font-size:12px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.card-meta{display:flex;gap:12px;color:#a99bb8;font-size:10px;margin-top:13px}
+.card-actions{display:flex;gap:9px;margin-top:14px}
+.card-actions button{flex:1}
+.open-btn{
+  color:#e7d7f8;background:#24182f;border:1px solid var(--line);
+  border-radius:10px;padding:10px;font-size:11px;font-weight:bold;
+}
+.join-btn{
+  color:white;background:linear-gradient(110deg,#9848dc,#d83e70);
+  border:0;border-radius:10px;padding:10px;font-size:11px;font-weight:bold;
+}
+.empty,.loading{
+  text-align:center;color:var(--muted);background:#120d1d;
+  border:1px dashed var(--line);padding:25px 15px;
+  border-radius:15px;font-size:13px;line-height:1.6;
+}
+.modal{
+  display:none;position:fixed;inset:0;z-index:30;
+  background:rgba(0,0,0,.78);padding:18px;overflow-y:auto;
+  align-items:center;justify-content:center;
+}
+.modal.show{display:flex}
+.modal-box{
+  width:min(100%,520px);max-height:90vh;overflow-y:auto;
+  background:#120d1d;border:1px solid rgba(190,130,255,.3);
+  border-radius:19px;padding:19px;box-shadow:0 15px 50px #000;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.modal-head h2{font-size:18px;margin:0}
+.close{
+  border:0;color:#cbb9da;background:#261a32;
+  border-radius:50%;width:32px;height:32px;font-size:18px;
+}
+.field-label{display:block;color:#c8b8d6;font-size:11px;margin:14px 0 7px}
+.field{
+  width:100%;padding:13px;color:white;background:#090711;
+  border:1px solid var(--line);border-radius:11px;outline:none;
+}
+textarea.field{resize:vertical;min-height:90px}
+.full{width:100%;margin-top:15px}
+.notice{color:var(--muted);font-size:11px;line-height:1.5;margin-top:10px}
+.detail-title{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.detail-title .community-symbol{width:53px;height:53px}
+.detail-title h2{margin:0 0 5px;font-size:18px;overflow-wrap:anywhere}
+.detail-title small{color:var(--muted)}
+.detail-description{color:#c4b6d0;font-size:13px;line-height:1.6;margin:12px 0;overflow-wrap:anywhere}
+.detail-actions{display:flex;gap:9px;margin:14px 0 20px}
+.detail-actions button{flex:1}
+.post-form{border-top:1px solid var(--line);padding-top:17px}
+.post-form h3{font-size:14px;margin:0 0 10px}
+.post{
+  background:#1a1224;border:1px solid var(--line);
+  border-radius:13px;padding:13px;margin-top:11px;
+}
+.post-author{font-size:11px;color:var(--purple);font-weight:bold}
+.post-date{color:#82758e;font-size:10px;margin-top:4px}
+.post-content{
+  color:#eee4f5;font-size:13px;line-height:1.6;
+  margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.post-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin-top:13px;padding-top:10px;
+  border-top:1px solid rgba(190,130,255,.10);
+}
+.comment-toggle{
+  border:1px solid rgba(182,108,255,.25);
+  color:#d9baff;background:#241832;border-radius:9px;
+  padding:8px 11px;font-size:11px;font-weight:bold;
+}
+.comment-area{
+  display:none;margin-top:13px;padding-top:12px;
+  border-top:1px solid var(--line);
+}
+.comment-area.open{display:block}
+.comment-list{display:flex;flex-direction:column;gap:9px}
+.comment{
+  padding:10px;background:#100b18;border:1px solid rgba(190,130,255,.12);
+  border-radius:10px;
+}
+.comment-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.comment-author{font-size:11px;color:#d5aaff;font-weight:bold}
+.comment-date{font-size:9px;color:#82758e;text-align:right}
+.comment-content{
+  color:#e9dfef;font-size:12px;line-height:1.5;
+  margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.comment-form{display:flex;gap:8px;margin-top:12px;align-items:flex-end}
+.comment-input{
+  flex:1;min-width:0;min-height:42px;max-height:100px;
+  padding:11px;color:white;background:#090711;
+  border:1px solid var(--line);border-radius:10px;outline:none;
+  resize:vertical;font-size:12px;
+}
+.comment-input:focus{border-color:var(--purple)}
+.comment-send{
+  flex-shrink:0;border:0;border-radius:10px;padding:12px 13px;
+  color:white;font-size:10px;font-weight:bold;
+  background:linear-gradient(110deg,#9848dc,#d83e70);
+}
+.comment-status{font-size:10px;color:var(--muted);margin-top:8px;min-height:13px}
+.status{font-size:12px;color:var(--muted);margin-top:10px;min-height:16px}
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:12;
+  display:flex;justify-content:space-around;
+  padding:12px 5px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(12,8,19,.96);border-top:1px solid var(--line);
+  backdrop-filter:blur(15px);
+}
+.bottom-nav a{color:#988aa6;text-decoration:none;font-size:10px;text-align:center}
+.bottom-nav a span{display:block;font-size:19px;margin-bottom:3px}
+.bottom-nav a.active{color:var(--purple)}
+@media(min-width:600px){main{padding-top:28px}}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">TYTAN<span>VERSE</span></div>
+  <a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">FIND YOUR PEOPLE</div>
+    <h1>COMMUNITIES</h1>
+    <p>Discover people who share your interests. Join conversations, exchange ideas and build your own space.</p>
+    <div class="hero-actions">
+      <button class="primary" onclick="openCreateModal()">＋ Create community</button>
+      <button class="secondary" onclick="loadCommunities()">↻ Refresh</button>
+    </div>
+  </section>
+
+  <div class="search-wrap">
+    <input id="searchInput" class="search" type="search"
+      placeholder="Search communities..." oninput="filterCommunities()">
+  </div>
+
+  <div class="section-head">
+    <h2>Discover</h2>
+    <small id="communityCount">Loading...</small>
+  </div>
+
+  <div id="communityList" class="community-list">
+    <div class="loading">Loading communities...</div>
+  </div>
+  <div id="pageStatus" class="status"></div>
+</main>
+
+<div class="modal" id="createModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Create a community</h2>
+      <button class="close" onclick="closeModal('createModal')">×</button>
+    </div>
+
+    <form id="createForm">
+      <label class="field-label" for="communityName">COMMUNITY NAME</label>
+      <input class="field" id="communityName" maxlength="40"
+        placeholder="e.g. Science Explorers" required>
+
+      <label class="field-label" for="communityDescription">DESCRIPTION</label>
+      <textarea class="field" id="communityDescription" maxlength="300"
+        placeholder="What is this community about?"></textarea>
+
+      <button class="primary full" id="createSubmit" type="submit">CREATE COMMUNITY</button>
+      <div class="status" id="createStatus"></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="detailModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Community space</h2>
+      <button class="close" onclick="closeModal('detailModal')">×</button>
+    </div>
+    <div id="communityDetail">
+      <div class="loading">Loading community...</div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="dashboard.html"><span>⌂</span>Home</a>
+  <a href="explore.html"><span>◎</span>Explore</a>
+  <a href="communities.html" class="active"><span>♧</span>Communities</a>
+  <a href="notifications.html"><span>♢</span>Alerts</a>
+  <a href="profile.html"><span>◉</span>Profile</a>
+</nav>
+
+<script>
+const client = window.supabaseClient || supabaseClient;
+
+let currentUser = null;
+let allCommunities = [];
+let currentCommunity = null;
+let joinedCommunityIds = new Set();
+let unreadCommunityIds = new Set();
+let openCommentPostIds = new Set();
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function showStatus(id,message){
+  const element = document.getElementById(id);
+  if(element) element.textContent = message || "";
+}
+
+function openCreateModal(){
+  document.getElementById("createModal").classList.add("show");
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove("show");
+}
+
+async function initialize(){
+  try{
+    if(!client){
+      document.getElementById("communityList").innerHTML =
+        '<div class="empty">Supabase client was not found. Check that supabase.js loads correctly.</div>';
+      return;
+    }
+
+    const {data,error} = await client.auth.getUser();
+    if(error) throw error;
+
+    currentUser = data.user;
+
+    if(!currentUser){
+      document.getElementById("communityList").innerHTML =
+        '<div class="empty">Please log in to discover and join communities.</div>';
+      return;
+    }
+
+    await loadCommunities();
+
+    const requestedCommunity = new URLSearchParams(
+      window.location.search
+    ).get("community");
+
+    if(requestedCommunity){
+      const matchingCommunity = allCommunities.find(
+        item => String(item.id) === String(requestedCommunity)
+      );
+
+      if(matchingCommunity){
+        await openCommunity(matchingCommunity.id);
+      }else{
+        showStatus("pageStatus","That community could not be found.");
+      }
+    }
+
+  }catch(error){
+    console.error("Community initialization:",error);
+    document.getElementById("communityList").innerHTML =
+      '<div class="empty">Could not load communities. ' +
+      escapeHTML(error.message) + '</div>';
+  }
+}
+
+async function loadCommunities(){
+  if(!currentUser) return;
+
+  const list = document.getElementById("communityList");
+  list.innerHTML = '<div class="loading">Loading communities...</div>';
+
+  try{
+    const [communityResult,memberResult,unreadResult] = await Promise.all([
+      client.from("communities")
+        .select("*")
+        .order("created_at",{ascending:false}),
+
+      client.from("community_members")
+        .select("community_id,user_id"),
+
+      client.from("notifications")
+        .select("community_id")
+        .eq("recipient_id",currentUser.id)
+        .eq("type","community_post")
+        .eq("is_read",false)
+        .not("community_id","is",null)
+    ]);
+
+    if(communityResult.error) throw communityResult.error;
+    if(memberResult.error) throw memberResult.error;
+    if(unreadResult.error) throw unreadResult.error;
+
+    allCommunities = communityResult.data || [];
+    const memberships = memberResult.data || [];
+
+    joinedCommunityIds = new Set(
+      memberships
+        .filter(member => member.user_id === currentUser.id)
+        .map(member => member.community_id)
+    );
+
+    unreadCommunityIds = new Set(
+      (unreadResult.data || []).map(item => item.community_id)
+    );
+
+    const counts = {};
+    memberships.forEach(member => {
+      counts[member.community_id] = (counts[member.community_id] || 0) + 1;
+    });
+
+    allCommunities = allCommunities.map(community => ({
+      ...community,
+      memberCount:counts[community.id] || 0
+    }));
+
+    filterCommunities();
+
+  }catch(error){
+    console.error("Load communities:",error);
+    list.innerHTML =
+      '<div class="empty">Unable to load communities.<br>' +
+      escapeHTML(error.message) + '</div>';
+  }
+}
+
+function filterCommunities(){
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+  const filtered = allCommunities.filter(community =>
+    (community.name || "").toLowerCase().includes(query) ||
+    (community.description || "").toLowerCase().includes(query)
+  );
+
+  document.getElementById("communityCount").textContent =
+    allCommunities.length + " communities";
+
+  renderCommunities(filtered);
+}
+
+function renderCommunities(communities){
+  const list = document.getElementById("communityList");
+
+  if(!communities.length){
+    list.innerHTML =
+      '<div class="empty">No communities found.<br>Try another search or create a new community.</div>';
+    return;
+  }
+
+  list.innerHTML = communities.map(community => {
+    const joined = joinedCommunityIds.has(community.id);
+    const hasUnread = unreadCommunityIds.has(community.id);
+
+    return `
+      <article class="community-card">
+        <div class="card-top">
+          <div class="community-symbol">
+            ♧
+            ${hasUnread ? '<span class="community-notification-dot"></span>' : ''}
+          </div>
+          <div class="card-info">
+            <h3>${escapeHTML(community.name)}</h3>
+            <p>${escapeHTML(community.description || "A new TYTANVERSE community.")}</p>
+          </div>
+        </div>
+
+        <div class="card-meta">
+          <span>♙ ${community.memberCount} members</span>
+          <span>${joined ? "✓ Joined" : "Open community"}</span>
+        </div>
+
+        <div class="card-actions">
+          <button class="open-btn" onclick="openCommunity('${community.id}')">
+            OPEN COMMUNITY
+          </button>
+          <button class="join-btn" onclick="toggleMembership('${community.id}')">
+            ${joined ? "LEAVE" : "JOIN"}
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+async function createCommunity(event){
+  event.preventDefault();
+
+  const name = document.getElementById("communityName").value.trim();
+  const description = document.getElementById("communityDescription").value.trim();
+  const button = document.getElementById("createSubmit");
+
+  if(!name){
+    showStatus("createStatus","Please enter a community name.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "CREATING...";
+  showStatus("createStatus","Creating your community...");
+
+  try{
+    const {data:community,error:communityError} = await client
+      .from("communities")
+      .insert({name,description,created_by:currentUser.id})
+      .select()
+      .single();
+
+    if(communityError) throw communityError;
+
+    const {error:memberError} = await client
+      .from("community_members")
+      .insert({community_id:community.id,user_id:currentUser.id});
+
+    if(memberError){
+      console.error("Creator membership error:",memberError);
+      showStatus("createStatus",
+        "Community created, but automatic joining failed. You can join it from the list.");
+    }else{
+      showStatus("createStatus","Community created successfully!");
+    }
+
+    document.getElementById("createForm").reset();
+    await loadCommunities();
+
+    setTimeout(() => {
+      closeModal("createModal");
+      openCommunity(community.id);
+    },700);
+
+  }catch(error){
+    console.error("Create community:",error);
+    showStatus("createStatus","Could not create community: " + error.message);
+  }finally{
+    button.disabled = false;
+    button.textContent = "CREATE COMMUNITY";
+  }
+}
+
+async function toggleMembership(communityId){
+  if(!currentUser) return;
+
+  const joined = joinedCommunityIds.has(communityId);
+
+  try{
+    if(joined){
+      const {error} = await client.from("community_members")
+        .delete()
+        .eq("community_id",communityId)
+        .eq("user_id",currentUser.id);
+
+      if(error) throw error;
+      openCommentPostIds.clear();
+    }else{
+      const {error} = await client.from("community_members")
+        .insert({community_id:communityId,user_id:currentUser.id});
+
+      if(error) throw error;
+    }
+
+    await loadCommunities();
+
+    if(currentCommunity && currentCommunity.id === communityId){
+      await openCommunity(communityId);
+    }
+
+  }catch(error){
+    console.error("Membership update:",error);
+    alert("Could not update membership: " + error.message);
+  }
+}
+
+async function markCommunityNotificationsRead(communityId){
+  if(!currentUser || !unreadCommunityIds.has(communityId)){
+    return true;
+  }
+
+  const {error} = await client.from("notifications")
+    .update({is_read:true})
+    .eq("recipient_id",currentUser.id)
+    .eq("type","community_post")
+    .eq("community_id",communityId)
+    .eq("is_read",false);
+
+  if(error){
+    console.error("Community notification read error:",error);
+    return false;
+  }
+
+  unreadCommunityIds.delete(communityId);
+  filterCommunities();
+  return true;
+}
+
+async function openCommunity(communityId){
+  const community = allCommunities.find(
+    item => String(item.id) === String(communityId)
+  );
+
+  if(!community) return;
+
+  currentCommunity = community;
+  await markCommunityNotificationsRead(communityId);
+
+  const detail = document.getElementById("communityDetail");
+  detail.innerHTML = '<div class="loading">Opening community...</div>';
+  document.getElementById("detailModal").classList.add("show");
+
+  const joined = joinedCommunityIds.has(communityId);
+
+  let html = `
+    <div class="detail-title">
+      <div class="community-symbol">♧</div>
+      <div>
+        <h2>${escapeHTML(community.name)}</h2>
+        <small>${community.memberCount} members</small>
+      </div>
+    </div>
+
+    <div class="detail-description">
+      ${escapeHTML(community.description || "Welcome to this community.")}
+    </div>
+
+    <div class="detail-actions">
+      <button class="${joined ? "secondary" : "join-btn"}"
+        onclick="toggleMembership('${community.id}')">
+        ${joined ? "LEAVE COMMUNITY" : "JOIN COMMUNITY"}
+      </button>
+    </div>
+  `;
+
+  if(!joined){
+    html += `
+      <div class="empty">
+        Join this community to read discussions and publish your own posts.
+      </div>
+    `;
+    detail.innerHTML = html;
+    return;
+  }
+
+  html += `
+    <div class="post-form">
+      <h3>Start a discussion</h3>
+      <form id="communityPostForm">
+        <textarea class="field" id="communityPostContent"
+          maxlength="2000" required
+          placeholder="Share something with this community..."></textarea>
+        <button class="primary full" type="submit" id="publishCommunityPost">
+          PUBLISH POST
+        </button>
+        <div class="status" id="postStatus"></div>
+      </form>
+    </div>
+
+    <div class="section-head"><h2>Discussions</h2></div>
+    <div id="communityPosts">
+      <div class="loading">Loading discussions...</div>
+    </div>
+  `;
+
+  detail.innerHTML = html;
+
+  document.getElementById("communityPostForm")
+    .addEventListener("submit",publishCommunityPost);
+
+  await loadCommunityPosts(communityId);
+}
+
+async function loadCommunityPosts(communityId){
+  const container = document.getElementById("communityPosts");
+  if(!container) return;
+
+  try{
+    const {data:posts,error} = await client.from("community_posts")
+      .select("*")
+      .eq("community_id",communityId)
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+
+    if(!posts || !posts.length){
+      container.innerHTML =
+        '<div class="empty">No discussions yet. Be the first to publish something!</div>';
+      return;
+    }
+
+    const postIds = posts.map(post => post.id);
+    const userIds = [...new Set(posts.map(post => post.user_id))];
+
+    const [profileResult,commentResult] = await Promise.all([
+      client.from("profiles")
+        .select("id,username")
+        .in("id",userIds),
+
+      client.from("community_post_comments")
+        .select("post_id")
+        .in("post_id",postIds)
+    ]);
+
+    if(profileResult.error){
+      console.warn("Could not load post authors:",profileResult.error);
+    }
+    if(commentResult.error) throw commentResult.error;
+
+    const names = {};
+    (profileResult.data || []).forEach(profile => {
+      names[profile.id] = profile.username || "TYTANVERSE Member";
+    });
+
+    const commentCounts = {};
+    (commentResult.data || []).forEach(comment => {
+      commentCounts[comment.post_id] = (commentCounts[comment.post_id] || 0) + 1;
+    });
+
+    container.innerHTML = posts.map(post => {
+      const author = names[post.user_id] || "TYTANVERSE Member";
+      const date = new Date(post.created_at).toLocaleString();
+      const count = commentCounts[post.id] || 0;
+      const isOpen = openCommentPostIds.has(post.id);
+
+      return `
+        <article class="post" id="post-${escapeHTML(post.id)}">
+          <div class="post-author">${escapeHTML(author)}</div>
+          <div class="post-date">${escapeHTML(date)}</div>
+          <div class="post-content">${escapeHTML(post.content)}</div>
+
+          <div class="post-footer">
+            <button class="comment-toggle"
+              onclick="togglePostComments('${post.id}')">
+              ◌ COMMENTS (${count})
+            </button>
+            <span class="post-date">Community discussion</span>
+          </div>
+
+          <div class="comment-area ${isOpen ? "open" : ""}"
+            id="comments-${escapeHTML(post.id)}">
+            <div class="comment-list" id="commentList-${escapeHTML(post.id)}">
+              <div class="loading">Loading comments...</div>
+            </div>
+
+            <form class="comment-form"
+              onsubmit="publishCommunityComment(event,'${post.id}')">
+              <textarea class="comment-input"
+                id="commentInput-${escapeHTML(post.id)}"
+                maxlength="1000" rows="1" required
+                placeholder="Write a comment..."></textarea>
+              <button class="comment-send"
+                id="commentSend-${escapeHTML(post.id)}"
+                type="submit">SEND</button>
+            </form>
+            <div class="comment-status"
+              id="commentStatus-${escapeHTML(post.id)}"></div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    for(const post of posts){
+      if(openCommentPostIds.has(post.id)){
+        await loadPostComments(post.id);
+      }
+    }
+
+  }catch(error){
+    console.error("Load discussions:",error);
+    container.innerHTML =
+      '<div class="empty">Could not load discussions: ' +
+      escapeHTML(error.message) + '</div>';
+  }
+}
+
+async function togglePostComments(postId){
+  const area = document.getElementById("comments-" + postId);
+  if(!area) return;
+
+  if(openCommentPostIds.has(postId)){
+    openCommentPostIds.delete(postId);
+    area.classList.remove("open");
+    return;
+  }
+
+  openCommentPostIds.add(postId);
+  area.classList.add("open");
+  await loadPostComments(postId);
+}
+
+async function loadPostComments(postId){
+  const container = document.getElementById("commentList-" + postId);
+  if(!container) return;
+
+  container.innerHTML = '<div class="loading">Loading comments...</div>';
+
+  try{
+    const {data:comments,error} = await client
+      .from("community_post_comments")
+      .select("*")
+      .eq("post_id",postId)
+      .order("created_at",{ascending:true});
+
+    if(error) throw error;
+
+    if(!comments || !comments.length){
+      container.innerHTML =
+        '<div class="empty">No comments yet. Start the conversation!</div>';
+      return;
+    }
+
+    const userIds = [...new Set(comments.map(comment => comment.user_id))];
+
+    const {data:profiles,error:profileError} = await client
+      .from("profiles")
+      .select("id,username")
+      .in("id",userIds);
+
+    if(profileError) console.warn("Comment profile lookup:",profileError);
+
+    const names = {};
+    (profiles || []).forEach(profile => {
+      names[profile.id] = profile.username || "TYTANVERSE Member";
+    });
+
+    container.innerHTML = comments.map(comment => `
+      <div class="comment">
+        <div class="comment-top">
+          <span class="comment-author">
+            ${escapeHTML(names[comment.user_id] || "TYTANVERSE Member")}
+          </span>
+          <span class="comment-date">
+            ${escapeHTML(new Date(comment.created_at).toLocaleString())}
+          </span>
+        </div>
+        <div class="comment-content">${escapeHTML(comment.content)}</div>
+      </div>
+    `).join("");
+
+  }catch(error){
+    console.error("Load post comments:",error);
+    container.innerHTML =
+      '<div class="empty">Could not load comments: ' +
+      escapeHTML(error.message) + '</div>';
+  }
+}
+
+async function publishCommunityComment(event,postId){
+  event.preventDefault();
+
+  if(!currentUser || !currentCommunity ||
+     !joinedCommunityIds.has(currentCommunity.id)){
+    return;
+  }
+
+  const input = document.getElementById("commentInput-" + postId);
+  const button = document.getElementById("commentSend-" + postId);
+  const content = input.value.trim();
+
+  if(!content) return;
+
+  button.disabled = true;
+  button.textContent = "...";
+  showStatus("commentStatus-" + postId,"Sending comment...");
+
+  try{
+    const {error} = await client
+      .from("community_post_comments")
+      .insert({
+        post_id:postId,
+        user_id:currentUser.id,
+        content
+      });
+
+    if(error) throw error;
+
+    input.value = "";
+    showStatus("commentStatus-" + postId,"Comment posted.");
+    await loadPostComments(postId);
+    await loadCommunityPosts(currentCommunity.id);
+
+  }catch(error){
+    console.error("Publish community comment:",error);
+    showStatus("commentStatus-" + postId,
+      "Could not post comment: " + error.message);
+  }finally{
+    const currentButton = document.getElementById("commentSend-" + postId);
+    if(currentButton){
+      currentButton.disabled = false;
+      currentButton.textContent = "SEND";
+    }
+  }
+}
+
+async function notifyCommunityMembers(communityId){
+  try{
+    const {data:members,error:membersError} = await client
+      .from("community_members")
+      .select("user_id")
+      .eq("community_id",communityId);
+
+    if(membersError) throw membersError;
+
+    const recipients = (members || [])
+      .filter(member => member.user_id !== currentUser.id)
+      .map(member => ({
+        recipient_id:member.user_id,
+        actor_id:currentUser.id,
+        type:"community_post",
+        community_id:communityId
+      }));
+
+    if(!recipients.length) return {success:true,count:0};
+
+    const {error:notificationError} = await client
+      .from("notifications")
+      .insert(recipients);
+
+    if(notificationError) throw notificationError;
+
+    return {success:true,count:recipients.length};
+
+  }catch(error){
+    console.error("Community notification error:",error);
+    return {success:false,count:0};
+  }
+}
+
+async function publishCommunityPost(event){
+  event.preventDefault();
+
+  if(!currentCommunity || !joinedCommunityIds.has(currentCommunity.id)){
+    showStatus("postStatus","Join this community before posting.");
+    return;
+  }
+
+  const textarea = document.getElementById("communityPostContent");
+  const button = document.getElementById("publishCommunityPost");
+  const content = textarea.value.trim();
+
+  if(!content) return;
+
+  button.disabled = true;
+  button.textContent = "PUBLISHING...";
+  showStatus("postStatus","Publishing your discussion...");
+
+  try{
+    const {error} = await client.from("community_posts")
+      .insert({
+        community_id:currentCommunity.id,
+        user_id:currentUser.id,
+        content
+      });
+
+    if(error) throw error;
+
+    textarea.value = "";
+    showStatus("postStatus","Post published. Sending notifications...");
+
+    const notificationResult = await notifyCommunityMembers(currentCommunity.id);
+
+    if(notificationResult.success){
+      showStatus("postStatus",
+        notificationResult.count > 0
+          ? "Your post is published and community members have been notified."
+          : "Your post is published. You're currently the only member.");
+    }else{
+      showStatus("postStatus",
+        "Your post is published, but notifications could not be sent.");
+    }
+
+    await loadCommunityPosts(currentCommunity.id);
+
+  }catch(error){
+    console.error("Publish community post:",error);
+    showStatus("postStatus","Could not publish: " + error.message);
+  }finally{
+    button.disabled = false;
+    button.textContent = "PUBLISH POST";
+  }
+}
+
+document.getElementById("createForm")
+  .addEventListener("submit",createCommunity);
+
+initialize();
+</script>
+
+</body>
+</html>

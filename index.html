@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TYTANVERSE | Enter Your World</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --purple: #a855f7;
+  --purple-light: #c084fc;
+  --background: #08090f;
+  --panel: #11121c;
+  --muted: #a09caf;
+  --border: rgba(168,85,247,0.22);
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+
+header {
+  width: 100%;
+  max-width: 1100px;
+  margin: auto;
+  padding: 21px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  color: var(--purple-light);
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px rgba(168,85,247,0.35);
+}
+
+.header-label {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* HERO */
+
+.hero {
+  position: relative;
+  text-align: center;
+  padding: 105px 20px 75px;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(126,34,206,0.13);
+  filter: blur(100px);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  max-width: 700px;
+  margin: auto;
+}
+
+.eyebrow {
+  display: inline-block;
+  padding: 8px 13px;
+  margin-bottom: 25px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  color: var(--purple-light);
+  background: rgba(168,85,247,0.07);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 8vw, 66px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+  margin-bottom: 22px;
+}
+
+.hero h1 span {
+  color: var(--purple-light);
+  text-shadow: 0 0 25px rgba(168,85,247,0.35);
+}
+
+.hero p {
+  max-width: 470px;
+  margin: auto;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* BUTTONS */
+
+.hero-actions {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+
+.join-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 23px;
+  min-height: 46px;
+  border-radius: 10px;
+  background: var(--purple);
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  box-shadow: 0 0 22px rgba(168,85,247,0.25);
+  transition: 0.25s;
+}
+
+.join-btn:hover {
+  background: #9333ea;
+  box-shadow: 0 0 28px rgba(168,85,247,0.45);
+  transform: translateY(-2px);
+}
+
+.login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 21px;
+  min-height: 46px;
+  border: 1px solid #443052;
+  border-radius: 10px;
+  color: #e9d5ff;
+  background: #11121c;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  transition: 0.2s;
+}
+
+.login-btn:hover {
+  border-color: var(--purple);
+  background: #191326;
+}
+
+.member-note {
+  margin-top: 22px;
+  color: #777487;
+  font-size: 11px;
+}
+
+/* FEATURES */
+
+.features-section {
+  max-width: 1050px;
+  padding: 20px 20px 75px;
+  margin: auto;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 27px;
+}
+
+.section-heading h2 {
+  font-size: 21px;
+  letter-spacing: 1px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 9px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.feature {
+  min-height: 155px;
+  padding: 22px 19px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  transition: 0.25s;
+}
+
+.feature:hover {
+  transform: translateY(-4px);
+  border-color: var(--purple);
+  background: #151321;
+}
+
+.feature-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 17px;
+  border-radius: 10px;
+  background: rgba(168,85,247,0.12);
+  font-size: 19px;
+}
+
+.feature h3 {
+  color: #e9d5ff;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.feature p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: 10px;
+}
+
+/* FOOTER */
+
+footer {
+  padding: 22px 15px;
+  border-top: 1px solid #1d1b29;
+  text-align: center;
+  color: #777487;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+  header {
+    padding: 18px 15px;
+  }
+
+  .logo {
+    font-size: 19px;
+  }
+
+  .hero {
+    padding: 85px 17px 60px;
+  }
+
+  .hero h1 {
+    letter-spacing: -1.5px;
+  }
+
+  .hero p {
+    font-size: 13px;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .feature {
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .feature-icon {
+    margin-bottom: 12px;
+  }
+
+  .features-section {
+    padding-bottom: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div>
+    <div class="logo">TYTANVERSE</div>
+    <div class="header-label">A WORLD BEYOND LIMITS</div>
+  </div>
+
+</header>
+
+
+<section class="hero">
+
+  <div class="hero-content">
+
+    <div class="eyebrow">
+      YOUR NEXT DIGITAL WORLD
+    </div>
+
+    <h1>
+      Your World.<br>
+      Your <span>Universe.</span>
+    </h1>
+
+    <p>
+      Connect beyond boundaries.
+      Discover beyond limits.
+      Express yourself and become part of something bigger.
+      Welcome to TYTANVERSE.
+    </p>
+
+    <div class="hero-actions">
+
+      <a href="signup.html" class="join-btn">
+        JOIN TYTANVERSE →
+      </a>
+
+      <a href="login.html" class="login-btn">
+        MEMBER LOGIN
+      </a>
+
+    </div>
+
+    <div class="member-note">
+      A new space to connect, share and grow.
+    </div>
+
+  </div>
+
+</section>
+
+
+<section class="features-section">
+
+  <div class="section-heading">
+
+    <h2>EXPLORE TYTANVERSE</h2>
+
+    <p>
+      Discover what makes our community different.
+    </p>
+
+  </div>
+
+
+  <div class="features">
+
+    <div class="feature">
+
+      <div class="feature-icon">🌍</div>
+
+      <h3>TYTAN PULSE</h3>
+
+      <p>
+        Discover what's trending and explore
+        conversations across the community.
+      </p>
+
+    </div>
+
+
+    <div class="feature">
+
+      <div class="feature-icon">👥</div>
+
+      <h3>TYTAN CIRCLES</h3>
+
+      <p>
+        Connect with people, discover new
+        personalities and build friendships.
+      </p>
+
+    </div>
+
+
+    <div class="feature">
+
+      <div class="feature-icon">✨</div>
+
+      <h3>TYTAN SPOTLIGHT</h3>
+
+      <p>
+        Share your ideas, express your creativity
+        and let your personality shine.
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<footer>
+  © 2026 TYTANVERSE · CONNECT · SHARE · GROW
+</footer>
+
+
+</body>
+</html>

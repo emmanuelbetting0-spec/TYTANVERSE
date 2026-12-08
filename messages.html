@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08070d">
+<title>TYTANVERSE — Messages</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#08070d;--panel:#100d18;--purple:#b94cff;--pink:#ff426d;--muted:#a99ab8}
+body{min-height:100vh;background:var(--bg);color:#fff;font-family:Inter,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+.messages-header{min-height:76px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(157,65,255,.25);background:#0c0a13}
+.header-left,.brand{display:flex;align-items:center;gap:13px}
+.back-button{width:38px;height:38px;display:grid;place-items:center;color:#ff5478;text-decoration:none;border:1px solid rgba(255,45,90,.4);border-radius:10px;font-size:21px}
+.brand-symbol{width:42px;height:42px;display:grid;place-items:center;border:1px solid #a855ff;border-radius:12px;color:#d7a4ff;font-family:Orbitron,sans-serif;box-shadow:0 0 13px rgba(168,85,255,.35)}
+.brand h1{font-family:Orbitron,sans-serif;font-size:13px;letter-spacing:1.5px}
+.brand p{margin-top:5px;font-size:9px;letter-spacing:1.5px;color:#a78bbd}
+.background-button,.new-message-button{padding:11px 13px;border:1px solid rgba(255,48,92,.55);border-radius:10px;background:rgba(255,40,85,.08);color:#ff7895;font-size:10px;font-weight:700;letter-spacing:.7px}
+.messaging-layout{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:calc(100vh - 76px)}
+.conversation-panel{padding:22px 16px;border-right:1px solid rgba(168,85,255,.2);background:#0c0a12}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.section-tag{color:#b36bff;font-size:10px;letter-spacing:1.5px;font-weight:700}
+.panel-heading h2{margin-top:8px;font-family:Orbitron,sans-serif;font-size:20px}
+.online-indicator{color:#ff526e;font-size:10px}
+.new-message-button{width:100%;margin-bottom:15px;padding:14px;border-color:#a855ff;background:linear-gradient(110deg,rgba(130,30,150,.25),rgba(75,20,120,.3));color:#ddaaff;box-shadow:0 0 14px rgba(168,85,255,.12)}
+.conversation-search{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid rgba(168,85,255,.25);border-radius:10px;background:#12101a;color:#b36bff}
+.conversation-search input{width:100%;background:transparent;border:none;outline:none;color:white;font-size:13px}
+.conversation-list{margin-top:16px}
+.empty-conversations{padding:35px 8px;text-align:center;color:#a78bbd}
+.empty-conversations span{display:block;color:#b36bff;font-size:30px;margin-bottom:13px}
+.empty-conversations p{font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:1px}
+.empty-conversations small{display:block;margin-top:9px;color:#71647e;font-size:11px}
+.conversation-card{width:100%;display:flex;align-items:center;gap:12px;padding:13px;margin-top:9px;border:1px solid rgba(175,75,255,.25);border-radius:12px;background:rgba(35,15,50,.55);color:#e5baff;text-align:left}
+.conversation-card:active{border-color:#c45aff;background:rgba(100,35,140,.3)}
+.member-avatar{width:39px;height:39px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;border:1px solid #a855ff;background:#21132e;color:#ddaaff;font-family:Orbitron,sans-serif;overflow:hidden}
+.member-avatar img{width:100%;height:100%;object-fit:cover}
+.member-info{min-width:0;flex:1}
+.member-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.member-info small{display:block;margin-top:5px;color:#95869f;font-size:10px}
+.unread-count{min-width:22px;height:22px;padding:0 6px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50px;background:linear-gradient(135deg,#ff426d,#a51b88);color:white;font-size:10px;font-weight:800;box-shadow:0 0 12px rgba(255,55,110,.35)}
+.unread-count[hidden]{display:none!important}
+.chat-panel{position:relative;min-width:0;min-height:75vh;display:flex;flex-direction:column;overflow:hidden;padding:18px;background:radial-gradient(circle at 50% 45%,rgba(120,35,180,.09),transparent 45%),#09080e;background-size:cover;background-position:center}
+.chat-world-button{align-self:flex-start;z-index:2;padding:10px 15px;margin-bottom:12px;border:1px solid rgba(190,65,255,.45);border-radius:9px;background:rgba(20,12,30,.9);color:#d9a2ff;font-family:Orbitron,sans-serif;font-size:10px}
+.chat-empty{flex:1;min-height:380px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.chat-core{width:95px;height:95px;display:grid;place-items:center;border:1px solid #a855ff;border-radius:25px;color:#ff416d;font-size:42px;box-shadow:0 0 25px rgba(168,85,255,.25)}
+.chat-empty h2{font-family:Orbitron,sans-serif;font-size:19px;letter-spacing:2px}
+.chat-empty p{max-width:280px;color:#91849e;font-size:12px;line-height:1.8}
+.active-conversation{position:relative;z-index:2;flex:1;min-height:400px;display:flex;flex-direction:column;background:rgba(5,5,12,.5);backdrop-filter:blur(5px);border:1px solid rgba(180,70,255,.12);border-radius:13px;overflow:hidden}
+.conversation-header{padding:16px;border-bottom:1px solid rgba(180,70,255,.2)}
+.conversation-header h2{margin:7px 0 4px;font-family:Orbitron,sans-serif;font-size:16px}
+.conversation-header small{color:#a99ab8;font-size:9px;letter-spacing:1.5px}
+.message-list{flex:1;min-height:250px;overflow-y:auto;padding:17px;display:flex;flex-direction:column;gap:12px}
+.message-bubble{max-width:82%;padding:11px 14px;border-radius:14px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.message-bubble.sent{align-self:flex-end;background:linear-gradient(135deg,#7625a8,#42145f);border:1px solid rgba(205,125,255,.4);border-bottom-right-radius:3px}
+.message-bubble.received{align-self:flex-start;background:rgba(35,25,45,.95);border:1px solid rgba(255,60,100,.3);border-bottom-left-radius:3px}
+.message-time{display:block;margin-top:6px;font-size:9px;color:#c5b3d2;text-align:right}
+.message-seen{display:block;margin-top:3px;color:#8de0ff;font-size:10px;text-align:right}
+.reply-quote{padding:8px 10px;margin-bottom:8px;border-left:3px solid #ff6685;border-radius:7px;background:rgba(0,0,0,.25);font-size:11px}
+.reply-quote strong{display:block;margin-bottom:4px;color:#ff9ab5;font-size:9px}
+.reply-preview{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-left:3px solid #b94cff;border-radius:8px;background:rgba(120,45,180,.16)}
+.reply-preview[hidden]{display:none!important}
+.reply-preview-content{min-width:0;overflow:hidden}
+.reply-preview-content strong{display:block;margin-bottom:5px;color:#d99aff;font-size:9px}
+#replyPreviewText{display:block;color:#ddd0e9;font-size:11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#cancelReplyBtn{width:30px;height:30px;flex-shrink:0;border:1px solid rgba(255,75,110,.5);border-radius:8px;background:transparent;color:#ff7895;font-size:19px}
+.message-composer{display:flex;flex-direction:column;gap:9px;padding:13px;border-top:1px solid rgba(180,70,255,.2)}
+.message-composer-row{display:flex;gap:9px;width:100%}
+.message-composer input{flex:1;min-width:0;padding:13px;border-radius:10px;border:1px solid rgba(180,70,255,.35);outline:none;background:#100d19;color:white;font-size:13px}
+.message-composer button#sendMessageBtn{padding:0 15px;border:1px solid #b94cff;border-radius:10px;background:rgba(185,76,255,.15);color:#d99aff;font-weight:bold}
+.message-composer button:disabled{opacity:.5}
+.modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.85);backdrop-filter:blur(10px)}
+.modal.open{display:flex}
+.modal-box{width:100%;max-width:430px;max-height:88vh;overflow-y:auto;padding:20px;border:1px solid rgba(168,85,255,.4);border-radius:17px;background:linear-gradient(145deg,#15101e,#09080e);box-shadow:0 0 30px rgba(168,85,255,.16)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+.modal-header h2{margin-top:7px;font-family:Orbitron,sans-serif;font-size:15px}
+.close-modal{width:34px;height:34px;border:1px solid rgba(255,55,95,.5);border-radius:9px;background:transparent;color:#ff5478;font-size:22px}
+.modal-search{width:100%;padding:13px;margin-bottom:12px;border:1px solid rgba(168,85,255,.3);border-radius:10px;outline:none;background:#100d19;color:white}
+.modal-list{display:flex;flex-direction:column;gap:8px}
+.modal-list .conversation-card{margin:0}
+.world-option{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-top:9px;border:1px solid #30263a;border-radius:11px;background:#17121f;color:white;text-align:left}
+.world-option strong{display:block;font-family:Orbitron,sans-serif;font-size:10px}
+.world-option small{display:block;margin-top:5px;color:#a49bad;font-size:10px}
+.world-color{width:35px;height:35px;flex-shrink:0;border-radius:10px}
+.crimson-color{background:linear-gradient(135deg,#ff243f,#31000d)}
+.violet-color{background:linear-gradient(135deg,#d05cff,#31005b)}
+.arctic-color{background:linear-gradient(135deg,#59eaff,#003d67)}
+.emerald-color{background:linear-gradient(135deg,#42ffad,#004b31)}
+.love-color{background:linear-gradient(135deg,#ff8fcf,#7925a8)}
+.studio-preview{height:160px;margin-bottom:15px;border:1px solid rgba(168,85,255,.4);border-radius:12px;background:linear-gradient(135deg,#180c25,#08070d);background-size:cover;background-position:center}
+.gallery-picker{display:block;padding:15px;border:1px dashed rgba(255,65,110,.55);border-radius:12px;background:rgba(255,45,90,.06);color:#ff7895;font-size:11px;font-weight:bold}
+.gallery-picker small{display:block;margin-top:5px;color:#96869f;font-weight:normal}
+.brightness-control{margin-top:20px}
+.control-heading{display:flex;justify-content:space-between;color:#d7b5ff;font-size:10px}
+#darknessValue{color:#ff6685}
+#backgroundDarkness{width:100%;margin-top:13px;accent-color:#b34cff}
+.studio-actions{display:flex;gap:10px;margin-top:20px}
+.studio-actions button{flex:1;min-height:40px;border-radius:9px;font-size:10px;font-weight:bold}
+#resetChatBackground{border:1px solid #a855ff;background:transparent;color:#ce9aff}
+#saveChatBackground{border:1px solid #ff426d;background:linear-gradient(110deg,#851d66,#421078);color:white}
+#chatPanel[data-theme="crimson"]{background-image:radial-gradient(ellipse at 50% 35%,rgba(180,0,35,.25),transparent 55%),linear-gradient(180deg,#10030a,#260511 60%,#08070d)}
+#chatPanel[data-theme="violet"]{background-image:radial-gradient(ellipse at 20% 30%,rgba(145,45,220,.25),transparent 45%),radial-gradient(ellipse at 80% 75%,rgba(65,25,150,.35),transparent 45%),linear-gradient(145deg,#09051b,#21103e,#080617)}
+#chatPanel[data-theme="arctic"]{background-image:radial-gradient(ellipse at 50% 25%,rgba(65,210,255,.2),transparent 50%),linear-gradient(160deg,#06172a,#0b3450,#07101f)}
+#chatPanel[data-theme="emerald"]{background-image:radial-gradient(ellipse at 50% 25%,rgba(40,255,150,.2),transparent 50%),linear-gradient(160deg,#031b12,#075333,#02140d)}
+#chatPanel[data-theme="love"]{background-image:radial-gradient(ellipse at 20% 20%,rgba(255,120,200,.22),transparent 35%),radial-gradient(ellipse at 80% 75%,rgba(145,65,220,.2),transparent 40%),linear-gradient(145deg,#200c29,#471b50,#160d2b)}
+@media(max-width:700px){.messaging-layout{grid-template-columns:1fr}.conversation-panel{border-right:none;border-bottom:1px solid rgba(168,85,255,.2)}.chat-panel{min-height:70vh;padding:12px}.active-conversation{min-height:480px}}
+@media(max-width:380px){.brand h1{font-size:11px}.brand p{font-size:8px}.background-button{padding:9px;font-size:8px}}
+</style>
+</head>
+
+<body>
+
+<header class="messages-header">
+  <div class="header-left">
+    <a href="dashboard.html" class="back-button">←</a>
+    <div class="brand">
+      <span class="brand-symbol">T</span>
+      <div>
+        <h1>TYTANVERSE</h1>
+        <p>COMMUNICATION NETWORK</p>
+      </div>
+    </div>
+  </div>
+  <button class="background-button" id="backgroundStudioBtn">✧ BACKGROUND</button>
+</header>
+
+<div class="messaging-layout">
+  <aside class="conversation-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="section-tag">NETWORK / 01</span>
+        <h2>Messages</h2>
+      </div>
+      <span class="online-indicator">● LIVE</span>
+    </div>
+
+    <button class="new-message-button" id="newMessageBtn">＋ NEW MESSAGE</button>
+
+    <div class="conversation-search">
+      <span>⌕</span>
+      <input id="conversationSearch" type="search" placeholder="Find a member...">
+    </div>
+
+    <div class="conversation-list" id="conversationList">
+      <div class="empty-conversations">
+        <span>◈</span>
+        <p>LOADING NETWORK</p>
+        <small>Finding TYTANVERSE members...</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="chat-panel" id="chatPanel">
+    <button class="chat-world-button" id="chatWorldBtn">✧ CHAT WORLD</button>
+
+    <div class="chat-empty" id="chatEmpty">
+      <div class="chat-core">✧</div>
+      <span class="section-tag">SECURE COMMUNICATIONS</span>
+      <h2>YOUR NETWORK</h2>
+      <p>Select a member or choose NEW MESSAGE to start a private conversation.</p>
+    </div>
+
+    <div class="active-conversation" id="activeConversation" style="display:none">
+      <div class="conversation-header">
+        <span class="section-tag">SECURE CHANNEL</span>
+        <h2 id="activeMemberName">Member</h2>
+        <small>PRIVATE COMMUNICATION</small>
+      </div>
+
+      <div class="message-list" id="messageList"></div>
+
+      <div class="message-composer">
+        <div class="reply-preview" id="replyPreview" hidden>
+          <div class="reply-preview-content">
+            <strong>REPLYING TO MESSAGE</strong>
+            <span id="replyPreviewText"></span>
+          </div>
+          <button id="cancelReplyBtn" type="button">×</button>
+        </div>
+
+        <div class="message-composer-row">
+          <input id="messageInput" type="text" placeholder="Write a message..." maxlength="2000">
+          <button id="sendMessageBtn">SEND ➤</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="memberModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <span class="section-tag">TYTANVERSE NETWORK</span>
+        <h2>NEW MESSAGE</h2>
+      </div>
+      <button class="close-modal" id="closeMemberModal">×</button>
+    </div>
+    <input class="modal-search" id="memberSearch" type="search" placeholder="Search members...">
+    <div class="modal-list" id="memberPickerList">
+      <p class="empty-conversations">Loading members...</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="worldModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <span class="section-tag">TYTANVERSE / CHAT WORLDS</span>
+        <h2>CHOOSE YOUR WORLD</h2>
+      </div>
+      <button class="close-modal" id="closeWorldStudio">×</button>
+    </div>
+
+    <button class="world-option" data-theme="crimson"><span class="world-color crimson-color"></span><span><strong>CRIMSON PROTOCOL</strong><small>Darkness meets red neon.</small></span></button>
+    <button class="world-option" data-theme="violet"><span class="world-color violet-color"></span><span><strong>VIOLET DIMENSION</strong><small>Holographic purple atmosphere.</small></span></button>
+    <button class="world-option" data-theme="arctic"><span class="world-color arctic-color"></span><span><strong>ARCTIC PULSE</strong><small>Ice blue futuristic glass.</small></span></button>
+    <button class="world-option" data-theme="emerald"><span class="world-color emerald-color"></span><span><strong>EMERALD MATRIX</strong><small>Emerald green technology.</small></span></button>
+    <button class="world-option" data-theme="love"><span class="world-color love-color">♥</span><span><strong>LOVE ISLANDS</strong><small>Floating heart islands and magical skies.</small></span></button>
+  </div>
+</div>
+
+<div class="modal" id="backgroundModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <span class="section-tag">PERSONALIZATION / 02</span>
+        <h2>BACKGROUND STUDIO</h2>
+      </div>
+      <button class="close-modal" id="closeBackgroundStudio">×</button>
+    </div>
+
+    <div class="studio-preview" id="studioPreview"></div>
+
+    <label class="gallery-picker" for="chatBackgroundInput">
+      CHOOSE FROM GALLERY
+      <small>Select your own chat background image.</small>
+    </label>
+
+    <input type="file" id="chatBackgroundInput" accept="image/jpeg,image/png,image/webp" hidden>
+
+    <div class="brightness-control">
+      <div class="control-heading">
+        <label for="backgroundDarkness">BACKGROUND DARKNESS</label>
+        <span id="darknessValue">35%</span>
+      </div>
+      <input type="range" id="backgroundDarkness" min="0" max="85" value="35">
+    </div>
+
+    <div class="studio-actions">
+      <button id="resetChatBackground">RESET</button>
+      <button id="saveChatBackground">SAVE BACKGROUND</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* SUPABASE */
+const db = window.supabaseClient;
+
+if (!db) {
+  alert("Supabase client not found. Check supabase.js.");
+}
+
+/* ELEMENTS */
+const conversationList = document.getElementById("conversationList");
+const chatPanel = document.getElementById("chatPanel");
+const chatEmpty = document.getElementById("chatEmpty");
+const activeConversation = document.getElementById("activeConversation");
+const activeMemberName = document.getElementById("activeMemberName");
+const messageList = document.getElementById("messageList");
+const messageInput = document.getElementById("messageInput");
+const sendMessageBtn = document.getElementById("sendMessageBtn");
+
+const memberModal = document.getElementById("memberModal");
+const memberPickerList = document.getElementById("memberPickerList");
+const memberSearch = document.getElementById("memberSearch");
+
+const worldModal = document.getElementById("worldModal");
+const backgroundModal = document.getElementById("backgroundModal");
+
+let messagingCurrentUser = null;
+let activeRecipientId = null;
+let activeRecipientName = "";
+let messagingReplyToMessage = null;
+let messagingMembers = [];
+let backgroundFile = null;
+let backgroundObjectURL = null;
+let backgroundUrl = null;
+let conversationLoadNumber = 0;
+let unreadCounts = new Map();
+let unreadRefreshRunning = false;
+
+/* HELPERS */
+function showModal(modal) {
+  modal.classList.add("open");
+}
+
+function hideModal(modal) {
+  modal.classList.remove("open");
+}
+
+function showEmptyList(message) {
+  conversationList.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "empty-conversations";
+  const text = document.createElement("p");
+  text.textContent = message;
+  box.appendChild(text);
+  conversationList.appendChild(box);
+}
+
+/* UNREAD MESSAGE COUNTERS */
+async function refreshUnreadCounts() {
+  if (!messagingCurrentUser || unreadRefreshRunning) return;
+
+  unreadRefreshRunning = true;
+
+  try {
+    const results = await Promise.all(
+      messagingMembers.map(async function(member) {
+        const { count, error } = await db
+          .from("messages")
+          .select("id", { count: "exact", head: true })
+          .eq("sender_id", member.id)
+          .eq("recipient_id", messagingCurrentUser.id)
+          .is("read_at", null);
+
+        if (error) throw error;
+
+        return {
+          memberId: member.id,
+          count: count || 0
+        };
+      })
+    );
+
+    unreadCounts = new Map();
+
+    results.forEach(function(result) {
+      unreadCounts.set(result.memberId, result.count);
+    });
+
+    updateUnreadBadges();
+
+  } catch(error) {
+    console.error("Unread counter loading error:", error);
+  } finally {
+    unreadRefreshRunning = false;
+  }
+}
+
+function updateUnreadBadges() {
+  document.querySelectorAll(".unread-count").forEach(function(badge) {
+    const memberId = badge.dataset.memberId;
+    const count = unreadCounts.get(memberId) || 0;
+
+    badge.textContent = count > 99 ? "99+" : String(count);
+    badge.hidden = count === 0;
+  });
+}
+
+/* MEMBER CARDS */
+function createMemberButton(member) {
+  const button = document.createElement("button");
+  button.className = "conversation-card";
+
+  const avatar = document.createElement("span");
+  avatar.className = "member-avatar";
+  avatar.textContent = (member.username || "T").charAt(0).toUpperCase();
+
+  const info = document.createElement("span");
+  info.className = "member-info";
+
+  const name = document.createElement("strong");
+  name.textContent = member.username || "TYTANVERSE MEMBER";
+
+  const status = document.createElement("small");
+  status.textContent = "TYTANVERSE MEMBER";
+
+  const badge = document.createElement("span");
+  badge.className = "unread-count";
+  badge.dataset.memberId = member.id;
+
+  const count = unreadCounts.get(member.id) || 0;
+  badge.textContent = count > 99 ? "99+" : String(count);
+  badge.hidden = count === 0;
+
+  info.appendChild(name);
+  info.appendChild(status);
+
+  button.appendChild(avatar);
+  button.appendChild(info);
+  button.appendChild(badge);
+
+  button.addEventListener("click", function() {
+    hideModal(memberModal);
+    openConversation(member);
+  });
+
+  return button;
+}
+
+/* LOAD MEMBERS */
+async function loadMessagingContacts() {
+  try {
+    const { data: authData, error: authError } = await db.auth.getUser();
+
+    if (authError) throw authError;
+
+    messagingCurrentUser = authData.user;
+
+    if (!messagingCurrentUser) {
+      showEmptyList("Please log in to view members.");
+      return;
+    }
+
+    const { data, error } = await db
+      .from("profiles")
+      .select("id, username")
+      .neq("id", messagingCurrentUser.id)
+      .order("username", { ascending: true });
+
+    if (error) throw error;
+
+    messagingMembers = data || [];
+
+    await refreshUnreadCounts();
+    renderMemberLists(messagingMembers);
+
+  } catch(error) {
+    console.error("Member loading error:", error);
+    showEmptyList("Could not load members: " + error.message);
+    memberPickerList.textContent = "Could not load members.";
+  }
+}
+
+function renderMemberLists(members) {
+  conversationList.innerHTML = "";
+  memberPickerList.innerHTML = "";
+
+  if (!members.length) {
+    showEmptyList("No other TYTANVERSE members found.");
+    memberPickerList.textContent = "No other members found.";
+    return;
+  }
+
+  members.forEach(function(member) {
+    conversationList.appendChild(createMemberButton(member));
+    memberPickerList.appendChild(createMemberButton(member));
+  });
+}
+
+/* SEARCH MEMBERS */
+document.getElementById("conversationSearch")
+.addEventListener("input", function() {
+  const query = this.value.toLowerCase().trim();
+
+  const filtered = messagingMembers.filter(function(member) {
+    return (member.username || "").toLowerCase().includes(query);
+  });
+
+  conversationList.innerHTML = "";
+
+  if (!filtered.length) {
+    showEmptyList("No matching members found.");
+    return;
+  }
+
+  filtered.forEach(function(member) {
+    conversationList.appendChild(createMemberButton(member));
+  });
+});
+
+memberSearch.addEventListener("input", function() {
+  const query = this.value.toLowerCase().trim();
+
+  const filtered = messagingMembers.filter(function(member) {
+    return (member.username || "").toLowerCase().includes(query);
+  });
+
+  memberPickerList.innerHTML = "";
+
+  if (!filtered.length) {
+    memberPickerList.textContent = "No matching members found.";
+    return;
+  }
+
+  filtered.forEach(function(member) {
+    memberPickerList.appendChild(createMemberButton(member));
+  });
+});
+
+/* NEW MESSAGE BUTTON */
+document.getElementById("newMessageBtn").addEventListener("click", function() {
+  memberSearch.value = "";
+  renderMemberPicker();
+  showModal(memberModal);
+});
+
+function renderMemberPicker() {
+  memberPickerList.innerHTML = "";
+
+  if (!messagingMembers.length) {
+    memberPickerList.textContent = "No other members found.";
+    return;
+  }
+
+  messagingMembers.forEach(function(member) {
+    memberPickerList.appendChild(createMemberButton(member));
+  });
+}
+
+document.getElementById("closeMemberModal").addEventListener("click", function() {
+  hideModal(memberModal);
+});
+
+/* OPEN CONVERSATION */
+async function openConversation(member) {
+  if (!messagingCurrentUser || !member || !member.id) return;
+
+  activeRecipientId = member.id;
+  activeRecipientName = member.username || "TYTANVERSE MEMBER";
+
+  activeMemberName.textContent = activeRecipientName;
+  chatEmpty.style.display = "none";
+  activeConversation.style.display = "flex";
+
+  messagingCancelReply();
+  messageList.innerHTML = "<p>Loading conversation...</p>";
+
+  const loadId = ++conversationLoadNumber;
+
+  await loadConversationTheme();
+  await loadSavedBackground();
+
+  try {
+    const userId = messagingCurrentUser.id;
+
+    const { data: messages, error } = await db
+      .from("messages")
+      .select("*")
+      .or(
+        `and(sender_id.eq.${userId},recipient_id.eq.${member.id}),and(sender_id.eq.${member.id},recipient_id.eq.${userId})`
+      )
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    if (loadId !== conversationLoadNumber) return;
+
+    messageList.innerHTML = "";
+
+    if (!messages || messages.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No messages yet. Start the conversation!";
+      empty.style.color = "#a99ab8";
+      messageList.appendChild(empty);
+    }
+
+    const messagesById = new Map(
+      (messages || []).map(function(item) {
+        return [item.id, item];
+      })
+    );
+
+    (messages || []).forEach(function(message) {
+      renderMessage(message, messagesById, userId);
+    });
+
+    messageList.scrollTop = messageList.scrollHeight;
+
+    await markMessagesRead(member.id);
+    await refreshUnreadCounts();
+
+  } catch(error) {
+    console.error("Conversation loading error:", error);
+    messageList.textContent = "Unable to load messages: " + error.message;
+  }
+}
+
+/* RENDER MESSAGE */
+function renderMessage(message, messagesById, userId) {
+  const bubble = document.createElement("div");
+
+  bubble.className = "message-bubble " +
+    (message.sender_id === userId ? "sent" : "received");
+
+  if (message.reply_to_message_id) {
+    const original = messagesById.get(message.reply_to_message_id);
+
+    const quote = document.createElement("div");
+    quote.className = "reply-quote";
+
+    const label = document.createElement("strong");
+    label.textContent = original
+      ? (original.sender_id === userId ? "YOU REPLIED TO" : "REPLIED MESSAGE")
+      : "ORIGINAL MESSAGE";
+
+    const quoteText = document.createElement("div");
+    quoteText.textContent = original
+      ? original.content
+      : "Original message unavailable";
+
+    quote.appendChild(label);
+    quote.appendChild(quoteText);
+    bubble.appendChild(quote);
+  }
+
+  const content = document.createElement("div");
+  content.textContent = message.content || "";
+
+  const time = document.createElement("span");
+  time.className = "message-time";
+  time.textContent = new Date(message.created_at).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
+  bubble.appendChild(content);
+  bubble.appendChild(time);
+
+  if (message.sender_id === userId && message.read_at) {
+    const seen = document.createElement("span");
+    seen.className = "message-seen";
+    seen.textContent = "Seen";
+    bubble.appendChild(seen);
+  }
+
+  let pressTimer = null;
+
+  bubble.addEventListener("touchstart", function() {
+    pressTimer = setTimeout(function() {
+      messagingStartReply(message);
+    }, 550);
+  }, { passive: true });
+
+  bubble.addEventListener("touchend", function() {
+    clearTimeout(pressTimer);
+  });
+
+  bubble.addEventListener("touchmove", function() {
+    clearTimeout(pressTimer);
+  });
+
+  bubble.addEventListener("contextmenu", function(event) {
+    event.preventDefault();
+    messagingStartReply(message);
+  });
+
+  messageList.appendChild(bubble);
+}
+
+/* MARK RECEIVED MESSAGES AS READ */
+async function markMessagesRead(senderId) {
+  if (!messagingCurrentUser) return;
+
+  const { error } = await db
+    .from("messages")
+    .update({ read_at: new Date().toISOString() })
+    .eq("sender_id", senderId)
+    .eq("recipient_id", messagingCurrentUser.id)
+    .is("read_at", null);
+
+  if (error) {
+    console.error("Could not mark messages as read:", error);
+  }
+}
+
+/* REPLY FEATURE */
+function messagingStartReply(message) {
+  messagingReplyToMessage = message;
+
+  document.getElementById("replyPreviewText").textContent =
+    message.content || "";
+
+  document.getElementById("replyPreview").hidden = false;
+  messageInput.focus();
+}
+
+function messagingCancelReply() {
+  messagingReplyToMessage = null;
+
+  document.getElementById("replyPreview").hidden = true;
+  document.getElementById("replyPreviewText").textContent = "";
+}
+
+document.getElementById("cancelReplyBtn")
+.addEventListener("click", messagingCancelReply);
+
+/* SEND MESSAGE */
+async function messagingSendMessage() {
+  const content = messageInput.value.trim();
+
+  if (!content || !activeRecipientId || !messagingCurrentUser) return;
+
+  if (content.length > 2000) {
+    alert("Your message is too long.");
+    return;
+  }
+
+  sendMessageBtn.disabled = true;
+
+  try {
+    const insertData = {
+      sender_id: messagingCurrentUser.id,
+      recipient_id: activeRecipientId,
+      content: content,
+      reply_to_message_id: messagingReplyToMessage
+        ? messagingReplyToMessage.id
+        : null
+    };
+
+    const { error } = await db.from("messages").insert(insertData);
+
+    if (error) throw error;
+
+    messageInput.value = "";
+    messagingCancelReply();
+
+    await openConversation({
+      id: activeRecipientId,
+      username: activeRecipientName
+    });
+
+  } catch(error) {
+    console.error("Message sending error:", error);
+    alert("Your message could not be sent: " + error.message);
+  } finally {
+    sendMessageBtn.disabled = false;
+  }
+}
+
+sendMessageBtn.addEventListener("click", messagingSendMessage);
+
+messageInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    messagingSendMessage();
+  }
+});
+
+/* REALTIME MESSAGE UPDATES */
+const messagingRealtimeChannel = db
+  .channel("tytanverse-live-messages-main")
+  .on("postgres_changes", {
+    event: "INSERT",
+    schema: "public",
+    table: "messages"
+  }, async function(payload) {
+    const message = payload.new;
+
+    if (!messagingCurrentUser) return;
+
+    await refreshUnreadCounts();
+
+    if (!activeRecipientId) return;
+
+    const belongs =
+      (message.sender_id === messagingCurrentUser.id &&
+       message.recipient_id === activeRecipientId) ||
+      (message.sender_id === activeRecipientId &&
+       message.recipient_id === messagingCurrentUser.id);
+
+    if (belongs) {
+      openConversation({
+        id: activeRecipientId,
+        username: activeRecipientName
+      });
+    }
+  })
+  .on("postgres_changes", {
+    event: "UPDATE",
+    schema: "public",
+    table: "messages"
+  }, async function(payload) {
+    const message = payload.new;
+
+    if (!messagingCurrentUser) return;
+
+    await refreshUnreadCounts();
+
+    if (!activeRecipientId) return;
+
+    const belongs =
+      (message.sender_id === messagingCurrentUser.id &&
+       message.recipient_id === activeRecipientId) ||
+      (message.sender_id === activeRecipientId &&
+       message.recipient_id === messagingCurrentUser.id);
+
+    if (belongs) {
+      openConversation({
+        id: activeRecipientId,
+        username: activeRecipientName
+      });
+    }
+  })
+  .subscribe();
+
+/* SHARED CHAT WORLD */
+async function saveConversationTheme(themeId) {
+  if (!messagingCurrentUser || !activeRecipientId) {
+    alert("Open a conversation first.");
+    return;
+  }
+
+  const ids = [messagingCurrentUser.id, activeRecipientId].sort();
+
+  try {
+    const { error } = await db
+      .from("conversation_themes")
+      .upsert({
+        member_one_id: ids[0],
+        member_two_id: ids[1],
+        theme_id: themeId,
+        updated_by: messagingCurrentUser.id,
+        updated_at: new Date().toISOString()
+      }, {
+        onConflict: "member_one_id,member_two_id"
+      });
+
+    if (error) throw error;
+
+    chatPanel.dataset.theme = themeId;
+    hideModal(worldModal);
+
+  } catch(error) {
+    console.error("Chat World saving error:", error);
+    alert("Unable to save Chat World: " + error.message);
+  }
+}
+
+async function loadConversationTheme() {
+  if (!messagingCurrentUser || !activeRecipientId) return;
+
+  const ids = [messagingCurrentUser.id, activeRecipientId].sort();
+
+  try {
+    const { data, error } = await db
+      .from("conversation_themes")
+      .select("theme_id")
+      .eq("member_one_id", ids[0])
+      .eq("member_two_id", ids[1])
+      .maybeSingle();
+
+    if (error) throw error;
+
+    chatPanel.dataset.theme = data?.theme_id || "crimson";
+
+  } catch(error) {
+    console.error("Theme loading error:", error);
+    chatPanel.dataset.theme = "crimson";
+  }
+}
+
+document.getElementById("chatWorldBtn").addEventListener("click", function() {
+  if (!activeRecipientId) {
+    alert("Open a conversation first.");
+    return;
+  }
+  showModal(worldModal);
+});
+
+document.getElementById("closeWorldStudio").addEventListener("click", function() {
+  hideModal(worldModal);
+});
+
+document.querySelectorAll(".world-option").forEach(function(option) {
+  option.addEventListener("click", function() {
+    saveConversationTheme(this.dataset.theme);
+  });
+});
+
+/* SHARED THEME REALTIME SYNC */
+const messagingThemeChannel = db
+  .channel("tytanverse-shared-world-sync-main")
+  .on("postgres_changes", {
+    event: "*",
+    schema: "public",
+    table: "conversation_themes"
+  }, function(payload) {
+    if (!messagingCurrentUser || !activeRecipientId) return;
+
+    const ids = [messagingCurrentUser.id, activeRecipientId].sort();
+    const updated = payload.new;
+
+    if (
+      updated &&
+      updated.member_one_id === ids[0] &&
+      updated.member_two_id === ids[1]
+    ) {
+      chatPanel.dataset.theme = updated.theme_id;
+    }
+  })
+  .subscribe();
+
+/* BACKGROUND STUDIO */
+const backgroundStudioBtn = document.getElementById("backgroundStudioBtn");
+const chatBackgroundInput = document.getElementById("chatBackgroundInput");
+const studioPreview = document.getElementById("studioPreview");
+const backgroundDarkness = document.getElementById("backgroundDarkness");
+const darknessValue = document.getElementById("darknessValue");
+
+function applyBackground(url, darkness) {
+  if (!url) {
+    chatPanel.style.backgroundImage = "";
+    studioPreview.style.backgroundImage = "";
+    return;
+  }
+
+  const opacity = Number(darkness) / 100;
+
+  chatPanel.style.backgroundImage =
+    `linear-gradient(rgba(0,0,0,${opacity}),rgba(0,0,0,${opacity})),url("${url}")`;
+
+  chatPanel.style.backgroundSize = "cover";
+  chatPanel.style.backgroundPosition = "center";
+
+  studioPreview.style.backgroundImage = `url("${url}")`;
+  studioPreview.style.backgroundSize = "cover";
+  studioPreview.style.backgroundPosition = "center";
+}
+
+async function loadSavedBackground() {
+  if (!messagingCurrentUser) return;
+
+  try {
+    const { data: profile, error } = await db
+      .from("profiles")
+      .select("chat_background_path, chat_background_darkness")
+      .eq("id", messagingCurrentUser.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!profile || !profile.chat_background_path) return;
+
+    const { data, error: storageError } = await db.storage
+      .from("chat-backgrounds")
+      .createSignedUrl(profile.chat_background_path, 3600);
+
+    if (storageError) throw storageError;
+
+    backgroundUrl = data.signedUrl;
+
+    const darkness = profile.chat_background_darkness ?? 35;
+
+    backgroundDarkness.value = darkness;
+    darknessValue.textContent = darkness + "%";
+
+    applyBackground(backgroundUrl, darkness);
+
+  } catch(error) {
+    console.error("Background loading error:", error);
+  }
+}
+
+backgroundStudioBtn.addEventListener("click", function() {
+  showModal(backgroundModal);
+});
+
+document.getElementById("closeBackgroundStudio").addEventListener("click", function() {
+  hideModal(backgroundModal);
+});
+
+chatBackgroundInput.addEventListener("change", function() {
+  const file = this.files[0];
+
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("Please choose a JPG, PNG or WEBP image.");
+    this.value = "";
+    return;
+  }
+
+  if (file.size > 8 * 1024 * 1024) {
+    alert("Please choose an image smaller than 8MB.");
+    this.value = "";
+    return;
+  }
+
+  if (backgroundObjectURL) {
+    URL.revokeObjectURL(backgroundObjectURL);
+  }
+
+  backgroundFile = file;
+  backgroundObjectURL = URL.createObjectURL(file);
+
+  applyBackground(backgroundObjectURL, backgroundDarkness.value);
+});
+
+backgroundDarkness.addEventListener("input", function() {
+  darknessValue.textContent = this.value + "%";
+
+  const previewUrl = backgroundObjectURL || backgroundUrl;
+
+  if (previewUrl) {
+    applyBackground(previewUrl, this.value);
+  }
+});
+
+document.getElementById("resetChatBackground").addEventListener("click", function() {
+  backgroundFile = null;
+  chatBackgroundInput.value = "";
+
+  if (backgroundObjectURL) {
+    URL.revokeObjectURL(backgroundObjectURL);
+    backgroundObjectURL = null;
+  }
+
+  backgroundUrl = null;
+  backgroundDarkness.value = 35;
+  darknessValue.textContent = "35%";
+
+  applyBackground(null, 35);
+});
+
+document.getElementById("saveChatBackground").addEventListener("click", async function() {
+  if (!backgroundFile) {
+    alert("Please choose a background image first.");
+    return;
+  }
+
+  const button = this;
+  button.disabled = true;
+  button.textContent = "SAVING...";
+
+  try {
+    const extension = backgroundFile.type.split("/")[1];
+    const filePath = messagingCurrentUser.id + "/background." + extension;
+
+    const { error: uploadError } = await db.storage
+      .from("chat-backgrounds")
+      .upload(filePath, backgroundFile, {
+        upsert: true,
+        contentType: backgroundFile.type
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { error: profileError } = await db
+      .from("profiles")
+      .update({
+        chat_background_path: filePath,
+        chat_background_darkness: Number(backgroundDarkness.value)
+      })
+      .eq("id", messagingCurrentUser.id);
+
+    if (profileError) throw profileError;
+
+    const { data, error: signedError } = await db.storage
+      .from("chat-backgrounds")
+      .createSignedUrl(filePath, 3600);
+
+    if (signedError) throw signedError;
+
+    backgroundUrl = data.signedUrl;
+    backgroundFile = null;
+
+    applyBackground(backgroundUrl, backgroundDarkness.value);
+
+    alert("Your chat background has been saved!");
+    hideModal(backgroundModal);
+
+  } catch(error) {
+    console.error("Background save error:", error);
+    alert("Could not save background: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "SAVE BACKGROUND";
+  }
+});
+
+/* CLOSE MODALS WHEN BACKDROP IS TAPPED */
+[memberModal, worldModal, backgroundModal].forEach(function(modal) {
+  modal.addEventListener("click", function(event) {
+    if (event.target === modal) {
+      hideModal(modal);
+    }
+  });
+});
+
+/* START */
+async function startMessaging() {
+  if (!db) return;
+
+  await loadMessagingContacts();
+  await loadSavedBackground();
+}
+
+startMessaging();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>TYTANVERSE | Account Activity</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#000;
+  --panel:#0d0d12;
+  --line:rgba(255,255,255,.09);
+  --purple:#a855f7;
+  --red:#ff3158;
+  --muted:#92929b;
+}
+
+body{
+  background:var(--bg);
+  color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:rgba(0,0,0,.97);
+  border-bottom:1px solid var(--line);
+  padding:16px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+.back{
+  width:39px;
+  height:39px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#101014;
+  color:white;
+  font-size:23px;
+}
+
+.header-title{font-size:18px;font-weight:800}
+.header-sub{color:var(--muted);font-size:11px;margin-top:4px}
+
+main{
+  max-width:650px;
+  margin:auto;
+  padding:20px 15px 45px;
+}
+
+.intro{
+  padding:20px;
+  border:1px solid rgba(168,85,247,.25);
+  border-radius:16px;
+  background:linear-gradient(120deg,#130b1d,#080808);
+  margin-bottom:25px;
+}
+
+.intro-icon{font-size:30px;margin-bottom:12px}
+.intro h2{font-size:18px;margin-bottom:8px}
+.intro p{font-size:12px;color:#aaa;line-height:1.7}
+
+.section-title{
+  color:#b7a1cb;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  margin:25px 5px 11px;
+}
+
+.group{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:15px;
+  overflow:hidden;
+}
+
+.activity{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:15px;
+  border-bottom:1px solid var(--line);
+}
+
+.activity:last-child{border-bottom:none}
+
+.activity-icon{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:#191122;
+  color:#c084fc;
+  font-size:20px;
+  flex-shrink:0;
+}
+
+.activity-info{flex:1;min-width:0}
+.activity-name{font-size:13px;font-weight:bold}
+.activity-detail{
+  color:var(--muted);
+  font-size:11px;
+  margin-top:5px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.status{
+  color:#c084fc;
+  font-size:10px;
+  font-weight:bold;
+}
+
+.note{
+  color:#888;
+  font-size:11px;
+  line-height:1.7;
+  margin:12px 5px;
+}
+
+.loading{
+  color:#aaa;
+  text-align:center;
+  padding:30px 10px;
+  font-size:13px;
+}
+
+.error{color:#ff7188}
+
+button:disabled{opacity:.5}
+</style>
+</head>
+
+<body>
+
+<header>
+  <button class="back" onclick="history.back()">‹</button>
+  <div>
+    <div class="header-title">Account Activity</div>
+    <div class="header-sub">Review your account information</div>
+  </div>
+</header>
+
+<main>
+
+  <div class="intro">
+    <div class="intro-icon">🛡️</div>
+    <h2>Your Account Security</h2>
+    <p>
+      Review important information about your TYTANVERSE account
+      and your current sign-in session.
+    </p>
+  </div>
+
+  <div class="section-title">ACCOUNT INFORMATION</div>
+
+  <div class="group" id="accountInformation">
+    <div class="loading">Loading account information...</div>
+  </div>
+
+  <div class="section-title">SIGN-IN ACTIVITY</div>
+
+  <div class="group" id="signInActivity">
+    <div class="loading">Loading sign-in information...</div>
+  </div>
+
+  <p class="note">
+    This page displays information provided by your authentication
+    session. It does not currently provide a complete history of
+    previous logins or a list of all devices.
+  </p>
+
+  <div class="section-title">SECURITY</div>
+
+  <div class="group">
+    <div class="activity">
+      <div class="activity-icon">🔐</div>
+      <div class="activity-info">
+        <div class="activity-name">Password Protection</div>
+        <div class="activity-detail">
+          Your account uses password-based authentication.
+        </div>
+      </div>
+      <div class="status">ENABLED</div>
+    </div>
+
+    <div class="activity">
+      <div class="activity-icon">✉️</div>
+      <div class="activity-info">
+        <div class="activity-name">Email Address</div>
+        <div class="activity-detail">
+          Keep your registered email address secure and accessible.
+        </div>
+      </div>
+      <div class="status">ACCOUNT</div>
+    </div>
+  </div>
+
+  <p class="note">
+    If you notice something unfamiliar, consider changing your
+    password and securing your email account.
+  </p>
+
+</main>
+
+<script>
+const db = window.supabaseClient;
+
+function formatDate(value){
+  if(!value)return "Not available";
+
+  const date = new Date(value);
+
+  if(Number.isNaN(date.getTime()))return "Not available";
+
+  return date.toLocaleString();
+}
+
+function addActivity(container,icon,name,detail,status=""){
+  const row = document.createElement("div");
+  row.className = "activity";
+
+  const iconBox = document.createElement("div");
+  iconBox.className = "activity-icon";
+  iconBox.textContent = icon;
+
+  const info = document.createElement("div");
+  info.className = "activity-info";
+
+  const title = document.createElement("div");
+  title.className = "activity-name";
+  title.textContent = name;
+
+  const description = document.createElement("div");
+  description.className = "activity-detail";
+  description.textContent = detail;
+
+  info.appendChild(title);
+  info.appendChild(description);
+
+  row.appendChild(iconBox);
+  row.appendChild(info);
+
+  if(status){
+    const badge = document.createElement("div");
+    badge.className = "status";
+    badge.textContent = status;
+    row.appendChild(badge);
+  }
+
+  container.appendChild(row);
+}
+
+async function loadAccountActivity(){
+
+  const accountBox = document.getElementById("accountInformation");
+  const signInBox = document.getElementById("signInActivity");
+
+  if(!db){
+    accountBox.innerHTML = '<div class="loading error">Supabase connection unavailable.</div>';
+    signInBox.innerHTML = "";
+    return;
+  }
+
+  const {data,error} = await db.auth.getUser();
+
+  if(error || !data.user){
+    window.location.href = "login.html";
+    return;
+  }
+
+  const user = data.user;
+
+  accountBox.innerHTML = "";
+  signInBox.innerHTML = "";
+
+  addActivity(
+    accountBox,
+    "👤",
+    "Account ID",
+    user.id
+  );
+
+  addActivity(
+    accountBox,
+    "✉️",
+    "Registered Email",
+    user.email || "Not available"
+  );
+
+  addActivity(
+    accountBox,
+    "📅",
+    "Account Created",
+    formatDate(user.created_at)
+  );
+
+  addActivity(
+    accountBox,
+    "✓",
+    "Email Verification",
+    user.email_confirmed_at
+      ? "Your email address is confirmed."
+      : "Your email address is not confirmed.",
+    user.email_confirmed_at ? "CONFIRMED" : "PENDING"
+  );
+
+  addActivity(
+    signInBox,
+    "🟢",
+    "Current Session",
+    "You are currently signed in to TYTANVERSE.",
+    "ACTIVE"
+  );
+
+  addActivity(
+    signInBox,
+    "🕒",
+    "Last Sign-In",
+    formatDate(user.last_sign_in_at)
+  );
+
+}
+
+loadAccountActivity();
+</script>
+
+</body>
+</html>

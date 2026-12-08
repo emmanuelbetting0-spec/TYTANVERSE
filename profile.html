@@ -1,0 +1,811 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08090f">
+<title>TYTANVERSE | Profile</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+--background:#08090f;
+--panel:#11121c;
+--panel-light:#171827;
+--purple:#a855f7;
+--purple-light:#c084fc;
+--text:#f5f3ff;
+--muted:#9694a8;
+--border:rgba(168,85,247,.22);
+}
+
+body{
+margin:0;
+padding:20px 16px 45px;
+min-height:100vh;
+background:var(--background);
+color:var(--text);
+font-family:Arial,sans-serif;
+}
+
+header{
+max-width:760px;
+margin:auto;
+padding:12px 2px 18px;
+border-bottom:1px solid var(--border);
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+}
+
+.logo{
+color:var(--purple-light);
+font-size:21px;
+font-weight:800;
+letter-spacing:2.5px;
+}
+
+.header-actions{
+display:flex;
+align-items:center;
+gap:8px;
+flex-wrap:wrap;
+justify-content:flex-end;
+}
+
+.back-link,.settings-link{
+color:var(--muted);
+text-decoration:none;
+font-size:11px;
+font-weight:bold;
+letter-spacing:.5px;
+padding:10px 12px;
+border:1px solid var(--border);
+border-radius:9px;
+white-space:nowrap;
+}
+
+.settings-link{
+color:#f0d9ff;
+border-color:rgba(255,49,88,.4);
+background:rgba(255,49,88,.08);
+}
+
+.back-link:active,.settings-link:active{
+background:rgba(168,85,247,.15);
+}
+
+main{
+width:100%;
+max-width:560px;
+margin:30px auto 0;
+}
+
+.page-heading{margin-bottom:18px}
+
+.page-heading h1{
+margin:0;
+font-size:23px;
+letter-spacing:.3px;
+}
+
+.page-heading p{
+color:var(--muted);
+font-size:13px;
+margin:7px 0 0;
+}
+
+.panel{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:17px;
+padding:23px;
+margin-bottom:17px;
+box-shadow:0 8px 30px rgba(0,0,0,.2);
+}
+
+.profile{
+text-align:center;
+padding-top:29px;
+padding-bottom:25px;
+}
+
+.avatar-wrap{
+position:relative;
+width:116px;
+margin:0 auto 17px;
+}
+
+.avatar{
+width:116px;
+height:116px;
+border-radius:50%;
+background:#1b1730;
+border:2px solid var(--purple);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:42px;
+overflow:hidden;
+cursor:pointer;
+box-shadow:0 0 22px rgba(168,85,247,.18);
+}
+
+.avatar img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+.avatar-edit{
+position:absolute;
+right:-3px;
+bottom:2px;
+width:32px;
+height:32px;
+border-radius:50%;
+background:var(--purple);
+color:white;
+border:3px solid var(--panel);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:15px;
+cursor:pointer;
+}
+
+.profile h2{
+font-size:21px;
+margin:10px 0 7px;
+overflow-wrap:anywhere;
+}
+
+.profile .bio{
+color:var(--muted);
+font-size:14px;
+line-height:1.6;
+margin:0;
+overflow-wrap:anywhere;
+}
+
+.section-title{
+font-size:16px;
+margin:0 0 5px;
+}
+
+.section-description{
+color:var(--muted);
+font-size:12px;
+margin:0 0 19px;
+line-height:1.5;
+}
+
+label{
+display:block;
+font-size:13px;
+color:#d7c8f2;
+margin:16px 0 8px;
+}
+
+input:not([type="range"]):not([type="file"]),textarea{
+width:100%;
+padding:13px 14px;
+background:#090a12;
+border:1px solid #29243a;
+border-radius:10px;
+color:white;
+font-size:15px;
+font-family:inherit;
+outline:none;
+transition:border .2s,box-shadow .2s;
+}
+
+input:focus,textarea:focus{
+border-color:var(--purple);
+box-shadow:0 0 0 3px rgba(168,85,247,.09);
+}
+
+textarea{
+resize:vertical;
+min-height:100px;
+line-height:1.5;
+}
+
+button{
+font-family:inherit;
+cursor:pointer;
+}
+
+.primary-button{
+width:100%;
+padding:13px;
+margin-top:18px;
+border:1px solid var(--purple);
+border-radius:10px;
+background:var(--purple);
+color:white;
+font-size:14px;
+font-weight:bold;
+transition:.2s;
+}
+
+.primary-button:active{
+transform:scale(.98);
+background:#9333ea;
+}
+
+.primary-button:disabled{
+opacity:.6;
+cursor:wait;
+}
+
+.secondary-button{
+width:100%;
+padding:11px;
+margin-top:10px;
+border:1px solid #353044;
+border-radius:10px;
+background:#171622;
+color:#d8d2e8;
+font-size:13px;
+}
+
+.secondary-button:active{background:#242033}
+
+.status{
+display:none;
+padding:11px 12px;
+margin-top:15px;
+border-radius:9px;
+font-size:12px;
+line-height:1.5;
+}
+
+.status.success{
+display:block;
+color:#c4f5d4;
+background:rgba(34,197,94,.09);
+border:1px solid rgba(34,197,94,.22);
+}
+
+.status.error{
+display:block;
+color:#ffc2cf;
+background:rgba(239,68,68,.09);
+border:1px solid rgba(239,68,68,.22);
+}
+
+#photoInput{display:none}
+#photoEditor[hidden]{display:none}
+
+.crop-area{
+width:220px;
+height:220px;
+border-radius:50%;
+overflow:hidden;
+margin:20px auto;
+border:2px solid var(--purple);
+background:#090a12;
+position:relative;
+touch-action:none;
+cursor:grab;
+}
+
+.crop-area:active{cursor:grabbing}
+
+.crop-area img{
+width:100%;
+height:100%;
+object-fit:cover;
+transform-origin:center;
+pointer-events:none;
+user-select:none;
+-webkit-user-drag:none;
+}
+
+.crop-help{
+text-align:center;
+color:var(--muted);
+font-size:12px;
+line-height:1.6;
+}
+
+#zoomSlider{
+width:100%;
+accent-color:var(--purple);
+margin:12px 0;
+}
+
+.zoom-label{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.zoom-label span{
+color:var(--muted);
+font-size:12px;
+}
+
+footer{
+max-width:560px;
+margin:25px auto 0;
+text-align:center;
+color:#666477;
+font-size:11px;
+}
+
+@media(max-width:480px){
+body{padding:13px 12px 35px}
+main{margin-top:24px}
+.panel{padding:19px}
+.logo{font-size:18px}
+.header-actions{gap:6px}
+.back-link,.settings-link{font-size:10px;padding:9px 8px}
+}
+
+@media(max-width:350px){
+header{align-items:flex-start}
+.logo{font-size:15px}
+.header-actions{max-width:190px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">TYTANVERSE</div>
+
+<div class="header-actions">
+<a href="dashboard.html" class="back-link">← DASHBOARD</a>
+<a href="settings.html" class="settings-link">⚙ SETTINGS</a>
+</div>
+</header>
+
+<main>
+
+<div class="page-heading">
+<h1>Your Profile</h1>
+<p>Manage your identity in TYTANVERSE.</p>
+</div>
+
+<section class="panel profile">
+
+<div class="avatar-wrap">
+<div class="avatar" id="avatar">👤</div>
+
+<button type="button" class="avatar-edit"
+id="choosePhotoButton" aria-label="Change profile picture">✎</button>
+</div>
+
+<input type="file" id="photoInput"
+accept="image/jpeg,image/png,image/webp">
+
+<h2 id="displayName">TYTANVERSE MEMBER</h2>
+
+<p class="bio" id="displayBio">Welcome to my universe.</p>
+
+</section>
+
+<section class="panel">
+
+<h2 class="section-title">Edit Your Profile</h2>
+
+<p class="section-description">
+Update your username and tell the community a little about yourself.
+</p>
+
+<label for="username">Username</label>
+<input id="username" type="text" maxlength="30"
+placeholder="Enter your username">
+
+<label for="bioInput">Your Bio</label>
+<textarea id="bioInput" maxlength="250"
+placeholder="Tell the world about yourself..."></textarea>
+
+<button type="button" class="primary-button"
+id="saveProfileButton">SAVE PROFILE</button>
+
+<div id="profileStatus" class="status"></div>
+
+</section>
+
+<section class="panel" id="photoEditor" hidden>
+
+<h2 class="section-title">Adjust Profile Picture</h2>
+
+<p class="section-description">
+Move your picture inside the circle and adjust the zoom.
+</p>
+
+<div class="crop-area" id="cropArea">
+<img id="photoPreview" src="" alt="Photo preview">
+</div>
+
+<p class="crop-help">Drag the picture to reposition it.</p>
+
+<div class="zoom-label">
+<label for="zoomSlider">Zoom</label>
+<span id="zoomValue">100%</span>
+</div>
+
+<input type="range" id="zoomSlider"
+min="1" max="3" step="0.05" value="1">
+
+<button type="button" class="primary-button"
+id="savePhotoButton">SAVE PROFILE PICTURE</button>
+
+<button type="button" class="secondary-button"
+id="cancelPhotoButton">CANCEL</button>
+
+<div id="photoStatus" class="status"></div>
+
+</section>
+
+</main>
+
+<footer>
+TYTANVERSE · YOUR IDENTITY, YOUR SPACE
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+const usernameInput=document.getElementById("username");
+const bioInput=document.getElementById("bioInput");
+const displayName=document.getElementById("displayName");
+const displayBio=document.getElementById("displayBio");
+const avatar=document.getElementById("avatar");
+const photoInput=document.getElementById("photoInput");
+const photoEditor=document.getElementById("photoEditor");
+const photoPreview=document.getElementById("photoPreview");
+const cropArea=document.getElementById("cropArea");
+const zoomSlider=document.getElementById("zoomSlider");
+
+let selectedPhoto=null;
+let zoomLevel=1;
+let offsetX=0;
+let offsetY=0;
+let dragging=false;
+let startX=0;
+let startY=0;
+
+function showStatus(elementId,message,type){
+const element=document.getElementById(elementId);
+element.textContent=message;
+element.className="status "+type;
+}
+
+function clearStatus(elementId){
+const element=document.getElementById(elementId);
+element.textContent="";
+element.className="status";
+}
+
+function displayProfile(profile){
+displayName.textContent=profile.username||"TYTANVERSE MEMBER";
+displayBio.textContent=profile.bio||"Welcome to my universe.";
+usernameInput.value=profile.username||"";
+bioInput.value=profile.bio||"";
+}
+
+async function saveProfile(){
+const username=usernameInput.value.trim();
+const bio=bioInput.value.trim();
+
+clearStatus("profileStatus");
+
+if(!username){
+showStatus("profileStatus","Please enter a username.","error");
+return;
+}
+
+const button=document.getElementById("saveProfileButton");
+button.disabled=true;
+button.textContent="SAVING...";
+
+try{
+const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+
+if(authError||!user){
+showStatus("profileStatus","Your session has expired. Please log in again.","error");
+window.location.href="login.html";
+return;
+}
+
+const {error}=await supabaseClient.from("profiles").upsert({
+id:user.id,
+username:username,
+bio:bio,
+updated_at:new Date().toISOString()
+},{onConflict:"id"});
+
+if(error)throw error;
+
+const profile={username:username,bio:bio};
+
+localStorage.setItem("tytanverse_profile",JSON.stringify(profile));
+displayProfile(profile);
+
+showStatus("profileStatus","Your profile has been saved online!","success");
+
+}catch(error){
+console.error("PROFILE SAVE ERROR:",error);
+showStatus("profileStatus","Could not save profile: "+error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="SAVE PROFILE";
+}
+}
+
+async function loadProfile(){
+try{
+const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+
+if(authError||!user){
+window.location.href="login.html";
+return;
+}
+
+const {data,error}=await supabaseClient.from("profiles")
+.select("username,bio")
+.eq("id",user.id)
+.maybeSingle();
+
+if(error)throw error;
+
+const profile=data||{
+username:user.user_metadata?.username||"",
+bio:""
+};
+
+localStorage.setItem("tytanverse_profile",JSON.stringify(profile));
+displayProfile(profile);
+
+}catch(error){
+console.error("PROFILE LOAD ERROR:",error);
+showStatus("profileStatus","Could not load profile: "+error.message,"error");
+}
+}
+
+document.getElementById("choosePhotoButton").addEventListener("click",()=>photoInput.click());
+avatar.addEventListener("click",()=>photoInput.click());
+
+function handlePhotoChange(){
+const file=photoInput.files[0];
+if(!file)return;
+
+clearStatus("photoStatus");
+
+const allowedTypes=["image/jpeg","image/png","image/webp"];
+
+if(!allowedTypes.includes(file.type)){
+showStatus("photoStatus","Please choose a JPG, PNG, or WebP image.","error");
+photoInput.value="";
+return;
+}
+
+if(file.size>5*1024*1024){
+showStatus("photoStatus","Your image must be smaller than 5MB.","error");
+photoInput.value="";
+return;
+}
+
+const reader=new FileReader();
+
+reader.onload=function(event){
+const image=new Image();
+
+image.onload=function(){
+selectedPhoto=image;
+zoomLevel=1;
+offsetX=0;
+offsetY=0;
+
+photoPreview.src=event.target.result;
+zoomSlider.value=1;
+document.getElementById("zoomValue").textContent="100%";
+
+updatePhotoPosition();
+photoEditor.hidden=false;
+
+photoEditor.scrollIntoView({behavior:"smooth",block:"start"});
+};
+
+image.onerror=function(){
+showStatus("photoStatus","Could not load this picture. Please try another one.","error");
+};
+
+image.src=event.target.result;
+};
+
+reader.onerror=function(){
+showStatus("photoStatus","Could not read this picture.","error");
+};
+
+reader.readAsDataURL(file);
+}
+
+photoInput.addEventListener("change",handlePhotoChange);
+
+function updatePhotoPosition(){
+photoPreview.style.transform=`translate(${offsetX}px, ${offsetY}px) scale(${zoomLevel})`;
+document.getElementById("zoomValue").textContent=Math.round(zoomLevel*100)+"%";
+}
+
+zoomSlider.addEventListener("input",function(){
+zoomLevel=Number(this.value);
+updatePhotoPosition();
+});
+
+cropArea.addEventListener("pointerdown",function(event){
+if(!selectedPhoto)return;
+dragging=true;
+startX=event.clientX-offsetX;
+startY=event.clientY-offsetY;
+cropArea.setPointerCapture(event.pointerId);
+});
+
+cropArea.addEventListener("pointermove",function(event){
+if(!dragging)return;
+offsetX=event.clientX-startX;
+offsetY=event.clientY-startY;
+updatePhotoPosition();
+});
+
+cropArea.addEventListener("pointerup",()=>dragging=false);
+cropArea.addEventListener("pointercancel",()=>dragging=false);
+
+function cancelPhotoEdit(){
+photoEditor.hidden=true;
+photoInput.value="";
+photoPreview.src="";
+selectedPhoto=null;
+offsetX=0;
+offsetY=0;
+zoomLevel=1;
+clearStatus("photoStatus");
+}
+
+document.getElementById("cancelPhotoButton").addEventListener("click",cancelPhotoEdit);
+
+async function displayPhoto(){
+try{
+const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+if(authError||!user)return;
+
+const {data,error}=await supabaseClient.from("profiles")
+.select("avatar_url")
+.eq("id",user.id)
+.maybeSingle();
+
+if(error)throw error;
+if(!data||!data.avatar_url)return;
+
+const {data:signedData,error:signedError}=await supabaseClient.storage
+.from("avatars")
+.createSignedUrl(data.avatar_url,604800);
+
+if(signedError)throw signedError;
+
+avatar.innerHTML="";
+const img=document.createElement("img");
+img.src=signedData.signedUrl;
+img.alt="Profile picture";
+avatar.appendChild(img);
+
+}catch(error){
+console.error("PHOTO LOAD ERROR:",error);
+}
+}
+
+async function saveCroppedPhoto(){
+if(!selectedPhoto){
+showStatus("photoStatus","Please select a photo first.","error");
+return;
+}
+
+const button=document.getElementById("savePhotoButton");
+button.disabled=true;
+button.textContent="UPLOADING...";
+clearStatus("photoStatus");
+
+try{
+const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+
+if(authError||!user)throw new Error("Please log in again.");
+
+const canvas=document.createElement("canvas");
+canvas.width=400;
+canvas.height=400;
+
+const ctx=canvas.getContext("2d");
+if(!ctx)throw new Error("Could not prepare the photo editor.");
+
+const ratio=Math.max(
+400/selectedPhoto.naturalWidth,
+400/selectedPhoto.naturalHeight
+);
+
+const width=selectedPhoto.naturalWidth*ratio*zoomLevel;
+const height=selectedPhoto.naturalHeight*ratio*zoomLevel;
+
+const x=(400-width)/2+offsetX*(400/220);
+const y=(400-height)/2+offsetY*(400/220);
+
+ctx.drawImage(selectedPhoto,x,y,width,height);
+
+const blob=await new Promise(resolve=>{
+canvas.toBlob(resolve,"image/jpeg",0.85);
+});
+
+if(!blob)throw new Error("Could not process this photo.");
+
+const filePath=user.id+"/avatar.jpg";
+
+const {error:uploadError}=await supabaseClient.storage
+.from("avatars")
+.upload(filePath,blob,{
+contentType:"image/jpeg",
+upsert:true
+});
+
+if(uploadError)throw uploadError;
+
+const {error:profileError}=await supabaseClient.from("profiles")
+.update({
+avatar_url:filePath,
+updated_at:new Date().toISOString()
+})
+.eq("id",user.id);
+
+if(profileError)throw profileError;
+
+const {data:signedData,error:signedError}=await supabaseClient.storage
+.from("avatars")
+.createSignedUrl(filePath,604800);
+
+if(signedError)throw signedError;
+
+avatar.innerHTML="";
+const img=document.createElement("img");
+img.src=signedData.signedUrl+"&t="+Date.now();
+img.alt="Profile picture";
+avatar.appendChild(img);
+
+photoEditor.hidden=true;
+photoInput.value="";
+photoPreview.src="";
+selectedPhoto=null;
+offsetX=0;
+offsetY=0;
+zoomLevel=1;
+
+showStatus("profileStatus","Your profile picture has been saved online!","success");
+
+}catch(error){
+console.error("PHOTO SAVE ERROR:",error);
+showStatus("photoStatus","Could not save photo: "+error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="SAVE PROFILE PICTURE";
+}
+}
+
+document.getElementById("savePhotoButton").addEventListener("click",saveCroppedPhoto);
+
+loadProfile();
+displayPhoto();
+
+document.getElementById("saveProfileButton").addEventListener("click",saveProfile);
+
+</script>
+
+</body>
+</html>

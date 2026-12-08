@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08080d">
+<title>TYTANVERSE STREAM</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<style>
+:root{--bg:#08080d;--panel:#11101a;--panel2:#191322;--red:#ff3158;--purple:#a855f7;--text:#f7f2ff;--muted:#aaa1b7;--line:#30243d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+.stream-tabs{position:fixed;z-index:30;top:0;left:0;right:0;height:52px;display:flex;justify-content:center;align-items:center;gap:30px;background:rgba(8,8,13,.94);border-bottom:1px solid #241b30}
+.stream-tab{height:100%;border:0;background:none;color:#92889f;font-weight:800;font-size:12px;letter-spacing:1px;position:relative}
+.stream-tab.active{color:#fff}
+.stream-tab.active:after{content:"";position:absolute;bottom:0;left:10%;width:80%;height:3px;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--purple))}
+#streamFeed{position:absolute;inset:52px 0 66px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#streamFeed::-webkit-scrollbar{display:none}
+.stream-card{height:calc(100dvh - 118px);min-height:360px;width:100%;position:relative;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#050508;border-bottom:1px solid var(--line)}
+.stream-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#050508}
+.video-shade{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72));pointer-events:none}
+.video-info{position:absolute;z-index:3;left:14px;right:84px;bottom:22px;text-shadow:0 2px 8px #000}
+.creator-line{display:flex;align-items:center;gap:9px;margin-bottom:9px;font-size:13px;font-weight:800}
+.creator-line img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid var(--purple)}
+.video-caption{font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.stream-actions{position:absolute;z-index:5;right:10px;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:15px}
+.action-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.action-btn{width:45px;height:45px;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(18,12,28,.72);backdrop-filter:blur(10px);font-size:21px;box-shadow:0 0 13px rgba(168,85,247,.24)}
+.action-btn.liked{color:#ff5274;border-color:var(--red);box-shadow:0 0 15px #ff315855}
+.action-label{font-size:10px;font-weight:800;text-shadow:0 1px 5px #000}
+.audio-track-btn{color:#e9c8ff;border-color:#a855f7}
+.stream-empty{padding:35px 24px;text-align:center;color:var(--muted);line-height:1.6}
+.stream-empty strong{display:block;color:white;margin-bottom:8px}
+.bottom-nav{position:fixed;z-index:40;bottom:0;left:0;right:0;height:66px;padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:space-around;align-items:center;background:rgba(10,8,15,.97);border-top:1px solid var(--line)}
+.bottom-nav a,.bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#9b91a8;background:none;border:0;font-size:10px;font-weight:700;min-width:55px}
+.bottom-nav .current{color:#fff}
+.bottom-nav span{font-size:21px;color:#c58bff}
+.overlay{display:none;position:fixed;z-index:60;inset:0;background:rgba(5,4,9,.98);overflow-y:auto;padding:18px 14px 30px}
+.overlay.active{display:block}
+.overlay-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 18px}
+.overlay-head h2{font-size:18px;letter-spacing:1px;margin:0}
+.close-btn{border:1px solid var(--line);background:#17111f;border-radius:50%;width:38px;height:38px;font-size:24px}
+.primary-btn,.secondary-btn,.danger-btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;background:linear-gradient(110deg,var(--red),var(--purple));color:white}
+.secondary-btn{background:#21172e;border:1px solid #69418a}
+.danger-btn{background:#4a1527;border:1px solid #a52d4d}
+.room-card,.panel{background:linear-gradient(145deg,#17111f,#0e0c14);border:1px solid var(--line);border-radius:16px;padding:15px;margin:10px 0}
+.room-card h3{margin:0 0 7px;font-size:15px}
+.room-card p{margin:0 0 12px;color:var(--muted);font-size:12px}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3158;box-shadow:0 0 10px #ff3158;margin-right:6px}
+.field{width:100%;background:#0c0a12;border:1px solid #3b2b4b;border-radius:10px;padding:12px;color:white;margin:8px 0}
+textarea.field{min-height:85px;resize:vertical}
+  /* TYTANVERSE SOCIAL LIVE */
+#liveStage{
+  position:fixed;
+  z-index:80;
+  inset:0;
+  background:#050508;
+  display:none;
+  overflow:hidden;
+}
+#liveStage.active{display:block}
+
+#liveRemote{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background:#050508;
+}
+
+#liveLocal{display:none!important}
+
+.live-gradient{
+  position:absolute;
+  z-index:1;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(to bottom,rgba(0,0,0,.65),transparent 25%),
+    linear-gradient(to top,rgba(0,0,0,.88),transparent 48%);
+}
+
+.live-stage-top{
+  position:absolute;
+  z-index:5;
+  top:calc(env(safe-area-inset-top) + 13px);
+  left:14px;
+  right:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.live-heading{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+
+.live-badge{
+  background:#ed244e;
+  color:white;
+  padding:7px 12px;
+  border-radius:7px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1px;
+  box-shadow:0 0 15px #ff315866;
+}
+
+.live-title-wrap{min-width:0}
+.live-title-wrap strong{
+  display:block;
+  font-size:13px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:190px;
+}
+
+.live-viewers{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:4px;
+  color:#eee;
+  font-size:11px;
+}
+
+.live-close{
+  width:40px;
+  height:40px;
+  border:1px solid #ffffff40;
+  border-radius:50%;
+  background:#100d19bb;
+  color:white;
+  font-size:23px;
+}
+
+.live-chat{
+  position:absolute;
+  z-index:4;
+  left:13px;
+  bottom:125px;
+  width:min(78%,360px);
+  max-height:37%;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+  scrollbar-width:none;
+  mask-image:linear-gradient(to bottom,transparent 0%,black 12%);
+}
+
+.live-chat::-webkit-scrollbar{display:none}
+
+.live-chat-message{
+  width:fit-content;
+  max-width:100%;
+  padding:8px 11px;
+  border-radius:13px;
+  background:rgba(12,10,19,.65);
+  backdrop-filter:blur(9px);
+  font-size:12px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+
+.live-chat-message strong{
+  color:#d8a7ff;
+  margin-right:5px;
+}
+
+.live-chat-message.system{
+  color:#ff9ab1;
+  font-size:11px;
+}
+
+.live-bottom{
+  position:absolute;
+  z-index:6;
+  bottom:calc(env(safe-area-inset-bottom) + 15px);
+  left:13px;
+  right:13px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.live-chat-input{
+  flex:1;
+  min-width:0;
+  height:46px;
+  border:1px solid #ffffff35;
+  border-radius:25px;
+  padding:0 16px;
+  background:rgba(15,12,22,.82);
+  color:white;
+  outline:none;
+  font-size:13px;
+  backdrop-filter:blur(12px);
+}
+
+.live-chat-input::placeholder{color:#c0b6cb}
+
+.live-control{
+  width:44px;
+  height:44px;
+  flex-shrink:0;
+  border:1px solid #ffffff40;
+  border-radius:50%;
+  background:rgba(18,13,27,.85);
+  color:white;
+  font-size:17px;
+}
+
+.live-control.off{
+  background:#5a2435;
+  border-color:#ff5274;
+}
+
+.live-end{
+  height:44px;
+  flex-shrink:0;
+  padding:0 14px;
+  border:0;
+  border-radius:24px;
+  background:linear-gradient(110deg,#ff3158,#a51d49);
+  color:white;
+  font-size:11px;
+  font-weight:900;
+  box-shadow:0 0 15px #ff315844;
+}
+
+@media(min-width:700px){
+  .live-chat{bottom:125px}
+  .live-bottom{max-width:650px;margin:auto}
+       }
+.live-stage-top{position:absolute;z-index:4;top:18px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:center}
+.live-stage-controls{position:absolute;z-index:4;bottom:25px;left:0;right:0;display:flex;justify-content:center;gap:12px}
+#commentOverlay .comment-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.comment-item strong{color:#d8b4fe}
+.comment-compose{display:flex;gap:8px;position:sticky;bottom:0;background:#08080d;padding:10px 0}
+.comment-compose input{flex:1;min-width:0}
+#uploadInput,#audioInput{display:none}
+@media(min-width:700px){.stream-card{max-width:520px;margin:auto;height:calc(100dvh - 118px)}#streamFeed{background:#030306}}
+</style>
+</head>
+<body>
+<nav class="stream-tabs" aria-label="Stream sections">
+  <button class="stream-tab" id="liveTab" type="button">LIVE</button>
+  <button class="stream-tab" id="exploreTab" type="button">EXPLORE</button>
+  <button class="stream-tab active" id="feedTab" type="button">FOR YOU</button>
+</nav>
+
+<main id="streamFeed" aria-live="polite">
+  <div class="stream-empty"><strong>TYTANVERSE STREAM</strong>Loading your feed…</div>
+</main>
+
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="dashboard.html"><span>⌂</span>Home</a>
+  <a href="explore.html"><span>◎</span>Explore</a>
+  <a class="current" href="video.html"><span>▶</span>Stream</a>
+  <a href="saved.html"><span>☆</span>Saved</a>
+  <button type="button" id="createBtn"><span>＋</span>Create</button>
+  <a href="notifications.html"><span>♧</span>Activity</a>
+  <a href="profile.html"><span>◉</span>Profile</a>
+</nav>
+
+<section class="overlay" id="liveLobby" aria-label="Live broadcasts">
+  <div class="overlay-head"><h2>TYTANVERSE LIVE ARENA</h2><button class="close-btn" id="closeLobby" type="button">×</button></div>
+  <button class="primary-btn" id="startLiveBtn" type="button">＋ START BROADCAST</button>
+  <div id="liveRoomList"><div class="stream-empty">Finding live broadcasts…</div></div>
+</section>
+
+<section class="overlay" id="createOverlay" aria-label="Create a stream">
+  <div class="overlay-head"><h2>CREATE STREAM</h2><button class="close-btn" id="closeCreate" type="button">×</button></div>
+  <div class="panel">
+    <label for="uploadInput">SELECT VIDEO</label>
+    <input id="uploadInput" type="file" accept="video/mp4,video/webm,video/quicktime">
+    <button class="secondary-btn" id="pickVideoBtn" type="button">CHOOSE VIDEO FROM GALLERY</button>
+    <p id="videoFileName" style="color:var(--muted);font-size:12px">No video selected</p>
+    <label for="captionInput">CAPTION</label>
+    <textarea class="field" id="captionInput" maxlength="2000" placeholder="Write a caption…"></textarea>
+    <label for="audioInput">OPTIONAL SEPARATE AUDIO TRACK</label>
+    <input id="audioInput" type="file" accept="audio/*">
+    <button class="secondary-btn" id="pickAudioBtn" type="button">ADD AUDIO TRACK</button>
+    <p id="audioFileName" style="color:var(--muted);font-size:12px">No separate audio selected</p>
+    <button class="primary-btn" id="publishBtn" type="button" style="width:100%;margin-top:10px">PUBLISH TO STREAM</button>
+    <p id="publishStatus" style="color:var(--muted);font-size:12px"></p>
+  </div>
+</section>
+
+<section class="overlay" id="commentOverlay" aria-label="Video comments">
+  <div class="overlay-head"><h2>COMMENTS</h2><button class="close-btn" id="closeComments" type="button">×</button></div>
+  <div id="commentList"></div>
+  <div class="comment-compose"><input class="field" id="commentInput" placeholder="Write a comment…"><button class="primary-btn" id="sendCommentBtn" type="button">SEND</button></div>
+</section>
+
+<div id="liveStage">
+
+  <video id="liveRemote" autoplay playsinline muted></video>
+
+  <div class="live-gradient"></div>
+
+  <div class="live-stage-top">
+
+    <div class="live-heading">
+      <span class="live-badge">● LIVE</span>
+
+      <div class="live-title-wrap">
+        <strong id="liveStageTitle">TYTANVERSE LIVE</strong>
+        <span class="live-viewers">
+          👁 <span id="liveViewerCount">1</span> watching
+        </span>
+      </div>
+    </div>
+
+    <button class="live-close" id="leaveLiveBtn" type="button">×</button>
+
+  </div>
+
+  <div class="live-chat" id="liveChat">
+    <div class="live-chat-message system">
+      Welcome to TYTANVERSE LIVE
+    </div>
+  </div>
+
+  <div class="live-bottom">
+
+    <input
+      class="live-chat-input"
+      id="liveChatInput"
+      type="text"
+      maxlength="300"
+      placeholder="Say something..."
+    >
+
+    <button class="live-control" id="sendLiveChatBtn" type="button">➤</button>
+
+    <button class="live-control" id="micBtn" type="button">🎙</button>
+
+    <button class="live-control" id="cameraBtn" type="button">◉</button>
+
+    <button class="live-end" id="endLiveBtn" type="button">
+      END
+    </button>
+
+    <button class="live-end" id="leaveRoomBtn" type="button" style="display:none">
+      LEAVE
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* supabase.js must define the existing global supabaseClient. */
+const streamFeed = document.getElementById("streamFeed");
+const liveLobby = document.getElementById("liveLobby");
+const liveRoomList = document.getElementById("liveRoomList");
+const createOverlay = document.getElementById("createOverlay");
+const commentOverlay = document.getElementById("commentOverlay");
+
+let currentUser = null;
+let streamVideos = [];
+let activeVideo = null;
+let activeSeparateAudio = null;
+let activeAudioButton = null;
+let feedObserver = null;
+let currentCommentVideoId = null;
+let selectedVideoFile = null;
+let selectedAudioFile = null;
+let liveRoom = null;
+let liveRoomId = null;
+let liveLocalTracks = [];
+let liveIsHost = false;
+let liveBusy = false;
+
+function showMessage(container, title, message) {
+  container.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "stream-empty";
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+  const span = document.createElement("div");
+  span.textContent = message;
+  box.append(strong, span);
+  container.appendChild(box);
+}
+
+function stopAllMedia(exceptVideo = null) {
+  if (activeSeparateAudio) {
+    activeSeparateAudio.pause();
+    activeSeparateAudio.currentTime = 0;
+    activeSeparateAudio = null;
+  }
+  if (activeAudioButton) {
+    activeAudioButton.classList.remove("playing");
+    activeAudioButton.textContent = "♫";
+    activeAudioButton = null;
+  }
+  document.querySelectorAll(".stream-video").forEach(video => {
+    if (video !== exceptVideo) {
+      video.pause();
+      video.muted = true;
+    }
+  });
+  if (activeVideo && activeVideo !== exceptVideo) activeVideo = null;
+}
+
+function activateVideoCard(card) {
+  const video = card.querySelector(".stream-video");
+  if (!video) return;
+  if (activeVideo !== video) {
+    stopAllMedia(video);
+    activeVideo = video;
+  }
+  video.muted = false;
+  const playPromise = video.play();
+  if (playPromise && playPromise.catch) playPromise.catch(() => { video.muted = true; });
+}
+
+function setupFeedObserver() {
+  if (feedObserver) feedObserver.disconnect();
+  feedObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+        activateVideoCard(entry.target);
+      } else if (!entry.isIntersecting) {
+        const video = entry.target.querySelector(".stream-video");
+        if (video) video.pause();
+      }
+    });
+  }, { root: streamFeed, threshold: [0, 0.65, 1] });
+  document.querySelectorAll(".stream-card").forEach(card => feedObserver.observe(card));
+}
+
+async function getSignedUrl(bucket, path, seconds = 3600) {
+  const { data, error } = await supabaseClient.storage.from(bucket).createSignedUrl(path, seconds);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+async function loadStreamVideos(mode = "latest") {
+  if (!window.supabaseClient) {
+    showMessage(streamFeed, "SUPABASE NOT READY", "Check that supabase.js loads before this page script.");
+    return;
+  }
+  showMessage(streamFeed, "LOADING STREAM", "Finding videos for you…");
+  stopAllMedia();
+
+  try {
+    const { data: authData, error: authError } = await supabaseClient.auth.getUser();
+    if (authError) throw authError;
+    currentUser = authData?.user || null;
+
+    let query = supabaseClient.from("videos")
+      .select("id,user_id,video_path,caption,created_at,views_count")
+      .eq("is_published", true);
+    query = mode === "popular"
+      ? query.order("views_count", { ascending: false, nullsFirst: false })
+      : query.order("created_at", { ascending: false });
+    const { data: videos, error } = await query.limit(40);
+    if (error) throw error;
+
+    if (!videos || !videos.length) {
+      showMessage(streamFeed, "YOUR STREAM IS READY", "No videos have been published yet. Be the first creator.");
+      return;
+    }
+
+    const userIds = [...new Set(videos.map(v => v.user_id))];
+    const videoIds = videos.map(v => v.id);
+    const [profilesResult, likesResult, savesResult, audioResult] = await Promise.all([
+      supabaseClient.from("profiles").select("id,username,avatar_url").in("id", userIds),
+      supabaseClient.from("video_likes").select("video_id,user_id").in("video_id", videoIds),
+      currentUser ? supabaseClient.from("video_saves").select("video_id,user_id").eq("user_id", currentUser.id).in("video_id", videoIds) : Promise.resolve({data:[],error:null}),
+      supabaseClient.from("video_audio").select("id,video_id,user_id,audio_path,audio_name").in("video_id", videoIds)
+    ]);
+    if (profilesResult.error) throw profilesResult.error;
+    if (likesResult.error) throw likesResult.error;
+    if (savesResult.error) throw savesResult.error;
+    if (audioResult.error) throw audioResult.error;
+
+    const profiles = profilesResult.data || [];
+    const likes = likesResult.data || [];
+    const saves = savesResult.data || [];
+    const audioRows = audioResult.data || [];
+    const profileMap = Object.fromEntries(profiles.map(p => [p.id,p]));
+    const signedAvatars = {};
+    await Promise.all(profiles.map(async p => {
+      if (p.avatar_url) {
+        try { signedAvatars[p.id] = await getSignedUrl("avatars",p.avatar_url,3600); }
+        catch(e) { console.warn("Avatar URL:",e.message); }
+      }
+    }));
+
+    const prepared = await Promise.all(videos.map(async video => {
+      let videoUrl = null;
+      try { videoUrl = await getSignedUrl("stream-videos",video.video_path,3600); }
+      catch(e) { console.warn("Video URL:",video.id,e.message); }
+      const audio = audioRows.find(a => a.video_id === video.id);
+      let audioUrl = null;
+      if (audio?.audio_path) {
+        try { audioUrl = await getSignedUrl("stream-audio",audio.audio_path,3600); }
+        catch(e) { console.warn("Audio URL:",e.message); }
+      }
+      const profile = profileMap[video.user_id] || {};
+      return {
+        ...video, videoUrl, audioUrl, audioRow:audio,
+        username:profile.username || "TYTANVERSE MEMBER",
+        avatarUrl:signedAvatars[video.user_id] || "",
+        likeCount:likes.filter(l => l.video_id === video.id).length,
+        liked:!!currentUser && likes.some(l => l.video_id === video.id && l.user_id === currentUser.id),
+        saved:!!currentUser && saves.some(s => s.video_id === video.id)
+      };
+    }));
+
+    streamVideos = prepared.filter(v => v.videoUrl);
+    renderStreamVideos();
+  } catch(error) {
+    console.error("STREAM LOAD ERROR:",error);
+    showMessage(streamFeed,"STREAM CONNECTION ERROR",error.message || "Please refresh and try again.");
+  }
+}
+
+function makeAction(symbol,label,onClick,extraClass="") {
+  const wrap = document.createElement("div");
+  wrap.className = "action-wrap";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "action-btn " + extraClass;
+  button.textContent = symbol;
+  button.setAttribute("aria-label",label);
+  button.addEventListener("click",onClick);
+  const caption = document.createElement("span");
+  caption.className = "action-label";
+  caption.textContent = label;
+  wrap.append(button,caption);
+  return {wrap,button,caption};
+}
+
+function renderStreamVideos() {
+  streamFeed.innerHTML = "";
+  if (!streamVideos.length) {
+    showMessage(streamFeed,"NO PLAYABLE VIDEOS","Your published videos will appear here.");
+    return;
+  }
+
+  streamVideos.forEach((item,index) => {
+    const card = document.createElement("article");
+    card.className = "stream-card";
+    card.dataset.videoId = item.id;
+
+    const video = document.createElement("video");
+    video.className = "stream-video";
+    video.src = item.videoUrl;
+    video.playsInline = true;
+    video.loop = true;
+    video.preload = "metadata";
+    video.muted = true;
+    video.addEventListener("play", async () => {
+      if (activeVideo !== video) {
+        stopAllMedia(video);
+        activeVideo = video;
+      }
+      if (currentUser) {
+        const {error} = await supabaseClient.from("video_watch_history").upsert({
+          user_id:currentUser.id,video_id:item.id,last_watched_at:new Date().toISOString()
+        },{onConflict:"user_id,video_id"});
+        if (error) console.warn("Watch history:",error.message);
+      }
+    });
+    video.addEventListener("ended",()=>{video.currentTime=0;});
+    card.appendChild(video);
+
+    const shade = document.createElement("div");
+    shade.className = "video-shade";
+    card.appendChild(shade);
+
+    const info = document.createElement("div");
+    info.className = "video-info";
+    const creator = document.createElement("div");
+    creator.className = "creator-line";
+    if (item.avatarUrl) {
+      const avatar = document.createElement("img");
+      avatar.src = item.avatarUrl;
+      avatar.alt = "";
+      creator.appendChild(avatar);
+    }
+    const name = document.createElement("span");
+    name.textContent = "@" + item.username;
+    creator.appendChild(name);
+    const caption = document.createElement("p");
+    caption.className = "video-caption";
+    caption.textContent = item.caption || "";
+    info.append(creator,caption);
+    card.appendChild(info);
+
+    const actions = document.createElement("div");
+    actions.className = "stream-actions";
+
+    const like = makeAction(item.liked?"♥":"♡",String(item.likeCount),async btn => {
+      if (!currentUser) return alert("Please log in to like videos.");
+      btn.disabled = true;
+      try {
+        if (item.liked) {
+          const {error} = await supabaseClient.from("video_likes").delete().eq("video_id",item.id).eq("user_id",currentUser.id);
+          if (error) throw error;
+          item.liked = false; item.likeCount--;
+        } else {
+          const {error} = await supabaseClient.from("video_likes").insert({video_id:item.id,user_id:currentUser.id});
+          if (error) throw error;
+          item.liked = true; item.likeCount++;
+        }
+        btn.textContent = item.liked?"♥":"♡";
+        btn.classList.toggle("liked",item.liked);
+        like.caption.textContent = String(item.likeCount);
+      } catch(e) { alert("LIKE ERROR: "+e.message); }
+      finally { btn.disabled=false; }
+    },item.liked?"liked":"");
+    actions.appendChild(like.wrap);
+
+    const comments = makeAction("▤","COMMENT",()=>openComments(item.id));
+    actions.appendChild(comments.wrap);
+
+    const save = makeAction(item.saved?"★":"☆","SAVE",async btn=>{
+      if(!currentUser) return alert("Please log in to save videos.");
+      btn.disabled=true;
+      try{
+        if(item.saved){
+          const {error}=await supabaseClient.from("video_saves").delete().eq("video_id",item.id).eq("user_id",currentUser.id);
+          if(error)throw error; item.saved=false; btn.textContent="☆";
+        }else{
+          const {error}=await supabaseClient.from("video_saves").insert({video_id:item.id,user_id:currentUser.id});
+          if(error)throw error; item.saved=true; btn.textContent="★";
+        }
+      }catch(e){alert("SAVE ERROR: "+e.message);}
+      finally{btn.disabled=false;}
+    });
+    actions.appendChild(save.wrap);
+
+    const sound = makeAction("◖","SOUND",btn=>{
+      const turningOn = video.muted;
+      stopAllMedia(video);
+      video.muted = !turningOn;
+      if (turningOn) {
+        activeVideo=video;
+        video.play().catch(()=>{});
+        btn.textContent="◗";
+      } else {
+        btn.textContent="◖";
+      }
+    });
+    actions.appendChild(sound.wrap);
+
+    if(item.audioUrl){
+      const audio = makeAction("♫","AUDIO",async btn=>{
+        if(!activeSeparateAudio || activeSeparateAudio.dataset.videoId !== item.id){
+          stopAllMedia(video);
+          const player = new Audio(item.audioUrl);
+          player.dataset.videoId=item.id;
+          player.loop=true;
+          activeSeparateAudio=player;
+          activeAudioButton=btn;
+          try{await player.play();btn.classList.add("playing");btn.textContent="Ⅱ";}
+          catch(e){alert("AUDIO ERROR: "+e.message);}
+        }else if(activeSeparateAudio.paused){
+          try{await activeSeparateAudio.play();btn.classList.add("playing");btn.textContent="Ⅱ";}
+          catch(e){alert("AUDIO ERROR: "+e.message);}
+        }else{
+          activeSeparateAudio.pause();btn.classList.remove("playing");btn.textContent="♫";
+        }
+      },"audio-track-btn");
+      actions.appendChild(audio.wrap);
+
+      const saveAudio=makeAction("＋","SAVE AUDIO",async()=>{
+        if(!currentUser)return alert("Please log in to save audio.");
+        const {error}=await supabaseClient.from("audio_saves").upsert({
+          audio_id:item.audioRow.id,user_id:currentUser.id
+        },{onConflict:"audio_id,user_id"});
+        if(error)alert("AUDIO SAVE ERROR: "+error.message);
+        else alert("Audio saved to your TYTANVERSE collection.");
+      });
+      actions.appendChild(saveAudio.wrap);
+    }
+
+    const share=makeAction("↗","SHARE",async()=>{
+      const shareData={title:"TYTANVERSE STREAM",text:item.caption||"Watch this on TYTANVERSE",url:location.href};
+      try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(location.href);alert("Link copied.");}}
+      catch(e){console.warn("Share cancelled:",e);}
+    });
+    actions.appendChild(share.wrap);
+
+    card.appendChild(actions);
+    streamFeed.appendChild(card);
+  });
+  setupFeedObserver();
+}
+
+async function openComments(videoId) {
+  if(!currentUser)return alert("Please log in to view and comment.");
+  currentCommentVideoId=videoId;
+  commentOverlay.classList.add("active");
+  const list=document.getElementById("commentList");
+  showMessage(list,"COMMENTS","Loading comments…");
+  const {data,error}=await supabaseClient.from("video_comments")
+    .select("id,video_id,user_id,content,created_at,parent_comment_id")
+    .eq("video_id",videoId).order("created_at",{ascending:true});
+  if(error){showMessage(list,"COMMENTS UNAVAILABLE",error.message);return;}
+  const comments=data||[];
+  const ids=[...new Set(comments.map(c=>c.user_id))];
+  let profiles=[];
+  if(ids.length){
+    const result=await supabaseClient.from("profiles").select("id,username").in("id",ids);
+    if(!result.error)profiles=result.data||[];
+  }
+  const names=Object.fromEntries(profiles.map(p=>[p.id,p.username||"TYTANVERSE MEMBER"]));
+  list.innerHTML="";
+  if(!comments.length){showMessage(list,"NO COMMENTS YET","Start the conversation.");return;}
+  comments.forEach(c=>{
+    const row=document.createElement("div");row.className="comment-item";
+    const author=document.createElement("strong");author.textContent="@"+(names[c.user_id]||"TYTANVERSE MEMBER")+" ";
+    const body=document.createElement("span");body.textContent=c.content||"";
+    row.append(author,body);list.appendChild(row);
+  });
+}
+async function sendComment(){
+  const input=document.getElementById("commentInput");
+  const content=input.value.trim();
+  if(!content||!currentUser||!currentCommentVideoId)return;
+  const {error}=await supabaseClient.from("video_comments").insert({
+    video_id:currentCommentVideoId,user_id:currentUser.id,content
+  });
+  if(error)return alert("COMMENT ERROR: "+error.message);
+  input.value="";
+  await openComments(currentCommentVideoId);
+}
+
+async function publishStreamVideo(){
+  if(!currentUser)return alert("Please log in before publishing.");
+  if(!selectedVideoFile)return alert("Choose a video first.");
+  const button=document.getElementById("publishBtn");
+  const status=document.getElementById("publishStatus");
+  button.disabled=true;status.textContent="Uploading video…";
+  let videoPath=null,audioPath=null,createdVideoId=null;
+  try{
+    const ext=(selectedVideoFile.name.split(".").pop()||"mp4").toLowerCase();
+    videoPath=currentUser.id+"/"+Date.now()+"."+ext;
+    const {error:uploadError}=await supabaseClient.storage.from("stream-videos").upload(videoPath,selectedVideoFile,{contentType:selectedVideoFile.type||"video/mp4",upsert:false});
+    if(uploadError)throw uploadError;
+    status.textContent="Publishing video…";
+    const {data:video,error:insertError}=await supabaseClient.from("videos").insert({
+      user_id:currentUser.id,video_path:videoPath,caption:document.getElementById("captionInput").value.trim(),is_published:true
+    }).select("id").single();
+    if(insertError)throw insertError;
+    createdVideoId=video.id;
+
+    if(selectedAudioFile){
+      const audioExt=(selectedAudioFile.name.split(".").pop()||"mp3").toLowerCase();
+      audioPath=currentUser.id+"/"+Date.now()+"."+audioExt;
+      const {error:audioUploadError}=await supabaseClient.storage.from("stream-audio").upload(audioPath,selectedAudioFile,{contentType:selectedAudioFile.type||"audio/mpeg",upsert:false});
+      if(audioUploadError)throw audioUploadError;
+      const {error:audioRowError}=await supabaseClient.from("video_audio").insert({
+        video_id:createdVideoId,user_id:currentUser.id,audio_path:audioPath,audio_name:selectedAudioFile.name
+      });
+      if(audioRowError)throw audioRowError;
+    }
+    createOverlay.classList.remove("active");
+    document.getElementById("captionInput").value="";
+    selectedVideoFile=null;selectedAudioFile=null;
+    document.getElementById("uploadInput").value="";
+    document.getElementById("audioInput").value="";
+    document.getElementById("videoFileName").textContent="No video selected";
+    document.getElementById("audioFileName").textContent="No separate audio selected";
+    status.textContent="Published!";
+    await loadStreamVideos("latest");
+    streamFeed.scrollTo({top:0,behavior:"smooth"});
+  }catch(e){
+    console.error("VIDEO PUBLISH ERROR:",e);
+    status.textContent="PUBLISH ERROR: "+e.message;
+    if(createdVideoId)await supabaseClient.from("videos").delete().eq("id",createdVideoId).eq("user_id",currentUser.id);
+    if(videoPath)await supabaseClient.storage.from("stream-videos").remove([videoPath]);
+    if(audioPath)await supabaseClient.storage.from("stream-audio").remove([audioPath]);
+  }finally{button.disabled=false;}
+}
+
+/* LIVE ARENA */
+async function loadLiveRooms(){
+  showMessage(liveRoomList,"LIVE ARENA","Searching for live broadcasts…");
+  try{
+    const {data:rooms,error}=await supabaseClient.from("live_rooms")
+      .select("id,host_id,title,created_at").eq("status","live").order("created_at",{ascending:false});
+    if(error)throw error;
+    liveRoomList.innerHTML="";
+    if(!rooms||!rooms.length){showMessage(liveRoomList,"NO ONE IS LIVE","Be the first creator to start a broadcast.");return;}
+    rooms.forEach(room=>{
+      const card=document.createElement("div");card.className="room-card";
+      const title=document.createElement("h3");title.textContent=room.title||"Live on TYTANVERSE";
+      const desc=document.createElement("p");desc.innerHTML='<span class="live-dot"></span>Broadcasting now';
+      const join=document.createElement("button");join.className="primary-btn";join.type="button";join.textContent="JOIN LIVE";
+      join.addEventListener("click",()=>joinLiveRoom(room.id,room.title||"TYTANVERSE LIVE"));
+      card.append(title,desc,join);liveRoomList.appendChild(card);
+    });
+  }catch(e){console.error("LIVE ROOMS:",e);showMessage(liveRoomList,"LIVE ERROR",e.message);}
+}
+function openLiveLobby(){stopAllMedia();liveLobby.classList.add("active");loadLiveRooms();}
+function closeLiveLobby(){liveLobby.classList.remove("active");}
+async function requestLiveToken(roomId,role){
+  const {data,error}=await supabaseClient.functions.invoke("livekit-token-",{body:{roomId,role}});
+  if(error)throw error;
+  if(!data?.token||!data?.serverUrl)throw new Error("The livekit-token function did not return token and serverUrl.");
+  return data;
+}
+function updateLiveViewerCount(){
+  if(!liveRoom)return;
+
+  const count = liveRoom.remoteParticipants.size + 1;
+
+  document.getElementById("liveViewerCount").textContent = count;
+}
+
+function addLiveChatMessage(username,message,system=false){
+
+  const chat=document.getElementById("liveChat");
+
+  const row=document.createElement("div");
+  row.className="live-chat-message"+(system?" system":"");
+
+  if(system){
+    row.textContent=message;
+  }else{
+    const name=document.createElement("strong");
+    name.textContent="@"+username;
+
+    const content=document.createElement("span");
+    content.textContent=message;
+
+    row.append(name,content);
+  }
+
+  chat.appendChild(row);
+
+  while(chat.children.length>35){
+    chat.removeChild(chat.firstChild);
+  }
+
+  chat.scrollTop=chat.scrollHeight;
+}
+
+async function sendLiveChat(){
+
+  const input=document.getElementById("liveChatInput");
+  const message=input.value.trim();
+
+  if(!message||!liveRoom)return;
+
+  try{
+
+    const payload=new TextEncoder().encode(JSON.stringify({
+      type:"chat",
+      username:currentUser?.user_metadata?.username||"TYTANVERSE MEMBER",
+      message:message
+    }));
+
+    await liveRoom.localParticipant.publishData(payload,{
+      reliable:true,
+      topic:"live-chat"
+    });
+
+    addLiveChatMessage(
+      currentUser?.user_metadata?.username||"TYTANVERSE MEMBER",
+      message
+    );
+
+    input.value="";
+
+  }catch(e){
+    console.error("LIVE CHAT:",e);
+    alert("MESSAGE ERROR: "+e.message);
+  }
+}
+
+function setupLiveRoomEvents(LK){
+
+  liveRoom.on(LK.RoomEvent.TrackSubscribed,(track,publication,participant)=>{
+
+    if(track.kind==="video"){
+      track.attach(document.getElementById("liveRemote"));
+    }
+
+    if(track.kind==="audio"){
+      const audioElement=track.attach();
+      audioElement.autoplay=true;
+      audioElement.style.display="none";
+      document.body.appendChild(audioElement);
+    }
+
+  });
+
+  liveRoom.on(LK.RoomEvent.TrackUnsubscribed,(track)=>{
+    track.detach().forEach(el=>el.remove());
+  });
+
+  liveRoom.on(LK.RoomEvent.DataReceived,(payload,participant,kind,topic)=>{
+
+    if(topic!=="live-chat")return;
+
+    try{
+
+      const data=JSON.parse(new TextDecoder().decode(payload));
+
+      if(data.type==="chat"&&data.message){
+        addLiveChatMessage(
+          data.username||"TYTANVERSE MEMBER",
+          data.message
+        );
+      }
+
+    }catch(e){
+      console.warn("LIVE CHAT DATA:",e);
+    }
+
+  });
+
+  liveRoom.on(LK.RoomEvent.ParticipantConnected,updateLiveViewerCount);
+  liveRoom.on(LK.RoomEvent.ParticipantDisconnected,updateLiveViewerCount);
+}
+
+async function joinLiveRoom(roomId,title){
+
+  if(liveBusy)return;
+  liveBusy=true;
+
+  try{
+
+    if(!currentUser){
+      const {data}=await supabaseClient.auth.getUser();
+      currentUser=data?.user||null;
+    }
+
+    if(!currentUser)throw new Error("Please log in to join a live broadcast.");
+
+    stopAllMedia();
+
+    const {token,serverUrl}=await requestLiveToken(roomId,"viewer");
+
+    const LK=window.LivekitClient;
+
+    if(!LK)throw new Error("LiveKit library did not load.");
+
+    liveRoom=new LK.Room();
+
+    liveRoomId=roomId;
+    liveIsHost=false;
+
+    setupLiveRoomEvents(LK);
+
+    await liveRoom.connect(serverUrl,token);
+
+    document.getElementById("liveStageTitle").textContent=title;
+    document.getElementById("liveRemote").muted=true;
+
+    document.getElementById("micBtn").style.display="none";
+    document.getElementById("cameraBtn").style.display="none";
+    document.getElementById("endLiveBtn").style.display="none";
+    document.getElementById("leaveRoomBtn").style.display="inline-block";
+
+    document.getElementById("liveChat").innerHTML="";
+
+    addLiveChatMessage("SYSTEM","You joined the live broadcast.",true);
+
+    updateLiveViewerCount();
+
+    liveLobby.classList.remove("active");
+    document.getElementById("liveStage").classList.add("active");
+
+  }catch(e){
+
+    console.error("JOIN LIVE:",e);
+
+    if(liveRoom){
+      try{await liveRoom.disconnect();}catch(_){}
+      liveRoom=null;
+    }
+
+    alert("COULD NOT JOIN LIVE: "+e.message);
+
+  }finally{
+    liveBusy=false;
+  }
+}
+
+async function startLiveBroadcast(){
+
+  if(liveBusy)return;
+  liveBusy=true;
+
+  let newRoomId=null;
+
+  try{
+
+    if(!currentUser){
+      const {data}=await supabaseClient.auth.getUser();
+      currentUser=data?.user||null;
+    }
+
+    if(!currentUser)throw new Error("Please log in to start a broadcast.");
+
+    const title=prompt(
+      "Give your live broadcast a title:",
+      "Live on TYTANVERSE"
+    );
+
+    if(title===null)return;
+
+    const {data:room,error}=await supabaseClient.from("live_rooms").insert({
+      host_id:currentUser.id,
+      title:title.trim()||"Live on TYTANVERSE",
+      status:"live"
+    }).select("id").single();
+
+    if(error)throw error;
+
+    newRoomId=room.id;
+
+    const {token,serverUrl}=await requestLiveToken(newRoomId,"host");
+
+    const LK=window.LivekitClient;
+
+    if(!LK)throw new Error("LiveKit library did not load.");
+
+    liveRoom=new LK.Room();
+
+    liveRoomId=newRoomId;
+    liveIsHost=true;
+
+    setupLiveRoomEvents(LK);
+
+    await liveRoom.connect(serverUrl,token);
+
+    liveLocalTracks=await LK.createLocalTracks({
+      audio:true,
+      video:true
+    });
+
+    for(const track of liveLocalTracks){
+
+      await liveRoom.localParticipant.publishTrack(track);
+
+      if(track.kind==="video"){
+        track.attach(document.getElementById("liveRemote"));
+      }
+
+    }
+
+    document.getElementById("liveRemote").muted=true;
+
+    document.getElementById("liveStageTitle").textContent=
+      title.trim()||"TYTANVERSE LIVE";
+
+    document.getElementById("micBtn").style.display="inline-block";
+    document.getElementById("cameraBtn").style.display="inline-block";
+    document.getElementById("endLiveBtn").style.display="inline-block";
+    document.getElementById("leaveRoomBtn").style.display="none";
+
+    document.getElementById("micBtn").textContent="🎙";
+    document.getElementById("cameraBtn").textContent="◉";
+
+    document.getElementById("liveChat").innerHTML="";
+
+    addLiveChatMessage("SYSTEM","Your broadcast is now live!",true);
+
+    updateLiveViewerCount();
+
+    liveLobby.classList.remove("active");
+    document.getElementById("liveStage").classList.add("active");
+
+  }catch(e){
+
+    console.error("START LIVE:",e);
+
+    if(liveRoom){
+      try{await liveRoom.disconnect();}catch(_){}
+      liveRoom=null;
+    }
+
+    liveLocalTracks.forEach(track=>{
+      try{track.stop();track.detach().forEach(el=>el.remove());}catch(_){}
+    });
+
+    liveLocalTracks=[];
+
+    document.getElementById("liveRemote").srcObject=null;
+
+    if(newRoomId){
+      await supabaseClient.from("live_rooms").update({
+        status:"ended",
+        ended_at:new Date().toISOString()
+      }).eq("id",newRoomId);
+    }
+
+    alert("COULD NOT START BROADCAST: "+e.message);
+
+  }finally{
+    liveBusy=false;
+  }
+}
+
+async function leaveLive(endBroadcast=false){
+
+  const wasHost=liveIsHost;
+  const roomId=liveRoomId;
+
+  if(liveRoom){
+    try{await liveRoom.disconnect();}catch(e){console.warn(e);}
+    liveRoom=null;
+  }
+
+  liveLocalTracks.forEach(track=>{
+    try{
+      track.stop();
+      track.detach().forEach(el=>el.remove());
+    }catch(_){}
+  });
+
+  liveLocalTracks=[];
+
+  document.getElementById("liveRemote").srcObject=null;
+
+  document.getElementById("liveStage").classList.remove("active");
+
+  if(endBroadcast&&wasHost&&roomId){
+
+    const {error}=await supabaseClient.from("live_rooms").update({
+      status:"ended",
+      ended_at:new Date().toISOString()
+    }).eq("id",roomId).eq("host_id",currentUser.id);
+
+    if(error)alert("BROADCAST END ERROR: "+error.message);
+  }
+
+  liveRoomId=null;
+  liveIsHost=false;
+
+  if(liveLobby.classList.contains("active")){
+    loadLiveRooms();
+  }
+}
+
+async function toggleLiveCamera(){
+
+  if(!liveRoom||!liveIsHost)return;
+
+  const track=liveLocalTracks.find(t=>t.kind==="video");
+
+  if(!track)return;
+
+  const button=document.getElementById("cameraBtn");
+
+  if(track.isMuted){
+    await track.unmute();
+    button.textContent="◉";
+    button.classList.remove("off");
+  }else{
+    await track.mute();
+    button.textContent="⊘";
+    button.classList.add("off");
+  }
+}
+
+async function toggleLiveMic(){
+
+  if(!liveRoom||!liveIsHost)return;
+
+  const track=liveLocalTracks.find(t=>t.kind==="audio");
+
+  if(!track)return;
+
+  const button=document.getElementById("micBtn");
+
+  if(track.isMuted){
+    await track.unmute();
+    button.textContent="🎙";
+    button.classList.remove("off");
+  }else{
+    await track.mute();
+    button.textContent="🔇";
+    button.classList.add("off");
+  }
+  }
+
+/* CONTROLS */
+document.getElementById("liveTab").addEventListener("click",openLiveLobby);
+document.getElementById("exploreTab").addEventListener("click",()=>{
+  document.getElementById("liveTab").classList.remove("active");
+  document.getElementById("feedTab").classList.remove("active");
+  document.getElementById("exploreTab").classList.add("active");
+  loadStreamVideos("popular");
+});
+document.getElementById("feedTab").addEventListener("click",()=>{
+  document.getElementById("liveTab").classList.remove("active");
+  document.getElementById("exploreTab").classList.remove("active");
+  document.getElementById("feedTab").classList.add("active");
+  loadStreamVideos("latest");
+});
+document.getElementById("closeLobby").addEventListener("click",closeLiveLobby);
+document.getElementById("startLiveBtn").addEventListener("click",startLiveBroadcast);
+document.getElementById("createBtn").addEventListener("click",()=>createOverlay.classList.add("active"));
+document.getElementById("closeCreate").addEventListener("click",()=>createOverlay.classList.remove("active"));
+document.getElementById("pickVideoBtn").addEventListener("click",()=>document.getElementById("uploadInput").click());
+document.getElementById("pickAudioBtn").addEventListener("click",()=>document.getElementById("audioInput").click());
+document.getElementById("uploadInput").addEventListener("change",e=>{
+  selectedVideoFile=e.target.files?.[0]||null;
+  document.getElementById("videoFileName").textContent=selectedVideoFile?selectedVideoFile.name:"No video selected";
+});
+document.getElementById("audioInput").addEventListener("change",e=>{
+  selectedAudioFile=e.target.files?.[0]||null;
+  document.getElementById("audioFileName").textContent=selectedAudioFile?selectedAudioFile.name:"No separate audio selected";
+});
+document.getElementById("publishBtn").addEventListener("click",publishStreamVideo);
+document.getElementById("closeComments").addEventListener("click",()=>commentOverlay.classList.remove("active"));
+document.getElementById("sendCommentBtn").addEventListener("click",sendComment);
+document.getElementById("commentInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendComment();});
+document.getElementById("leaveLiveBtn").addEventListener("click",()=>{
+  if(liveIsHost){
+    if(confirm("End your broadcast and leave?")){
+      leaveLive(true);
+    }
+  }else{
+    leaveLive(false);
+  }
+});
+
+document.getElementById("leaveRoomBtn").addEventListener("click",()=>{
+  leaveLive(false);
+});
+
+document.getElementById("endLiveBtn").addEventListener("click",()=>{
+  if(confirm("Are you sure you want to end your broadcast?")){
+    leaveLive(true);
+  }
+});
+
+document.getElementById("cameraBtn").addEventListener("click",toggleLiveCamera);
+document.getElementById("micBtn").addEventListener("click",toggleLiveMic);
+
+document.getElementById("sendLiveChatBtn").addEventListener("click",sendLiveChat);
+
+document.getElementById("liveChatInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+    e.preventDefault();
+    sendLiveChat();
+  }
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)stopAllMedia();
+});
+window.addEventListener("pagehide",()=>stopAllMedia());
+
+/* IMPORTANT: load the feed immediately on page entry, not only after FOR YOU is tapped. */
+document.addEventListener("DOMContentLoaded",()=>loadStreamVideos("latest"));
+if(document.readyState!=="loading")loadStreamVideos("latest");
+</script>
+</body>
+</html>

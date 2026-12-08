@@ -1,0 +1,917 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYTANVERSE | Members</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --background: #08090f;
+  --panel: #11121c;
+  --panel-light: #171827;
+  --purple: #a855f7;
+  --purple-light: #c084fc;
+  --text: #f5f3ff;
+  --muted: #9694a8;
+  --border: rgba(168,85,247,0.22);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding-bottom: 40px;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+header {
+  max-width: 850px;
+  margin: auto;
+  padding: 17px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  color: var(--purple-light);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.tagline {
+  margin-top: 5px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.home {
+  text-decoration: none;
+  color: #e9d5ff;
+  font-size: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel);
+}
+
+.home:active {
+  background: var(--panel-light);
+}
+
+main {
+  width: 100%;
+  max-width: 680px;
+  padding: 20px 15px;
+  margin: auto;
+}
+
+.hero {
+  margin: 15px 0 24px;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: -0.5px;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+
+.member-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 17px;
+  color: var(--purple-light);
+  font-size: 12px;
+}
+
+.summary-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 0 9px var(--purple);
+}
+
+.search-box {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+#searchMembers {
+  width: 100%;
+  padding: 14px 15px 14px 42px;
+  border-radius: 11px;
+  border: 1px solid #302a40;
+  background: var(--panel);
+  color: white;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+}
+
+#searchMembers:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(168,85,247,0.09);
+}
+
+#searchMembers::placeholder {
+  color: #777488;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+#membersList {
+  min-height: 100px;
+}
+
+.member-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  margin-bottom: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.member-card:active {
+  background: var(--panel-light);
+}
+
+.member-avatar {
+  width: 57px;
+  height: 57px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #211735;
+  border: 1.5px solid var(--purple);
+  color: var(--purple-light);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.member-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.member-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.member-name {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0 5px;
+  color: #e9d5ff;
+  font-size: 15px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.member-name:active {
+  color: white;
+}
+
+.member-bio {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.member-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #a99bbd;
+  font-size: 10px;
+}
+
+.follow-btn {
+  flex-shrink: 0;
+  min-width: 83px;
+  padding: 9px 12px;
+  border: 1px solid var(--purple);
+  border-radius: 9px;
+  background: var(--purple);
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.follow-btn.following {
+  background: transparent;
+  color: var(--purple-light);
+  border-color: #45305e;
+}
+
+.follow-btn:active {
+  transform: scale(0.96);
+}
+
+.follow-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 35px 15px;
+  border: 1px dashed #302a40;
+  border-radius: 13px;
+  background: rgba(17,18,28,0.6);
+}
+
+.empty-state h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #e9d5ff;
+}
+
+.empty-state p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 35px 10px;
+  color: var(--purple-light);
+  font-size: 13px;
+}
+
+.error-state {
+  text-align: center;
+  padding: 25px 15px;
+  color: #ffc2cf;
+  background: rgba(239,68,68,0.07);
+  border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  padding: 20px 10px;
+  color: #666477;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 420px) {
+  main {
+    padding: 18px 11px;
+  }
+
+  .member-card {
+    gap: 9px;
+    padding: 12px 10px;
+  }
+
+  .member-avatar {
+    width: 49px;
+    height: 49px;
+    font-size: 20px;
+  }
+
+  .member-name {
+    font-size: 13px;
+  }
+
+  .member-bio {
+    font-size: 11px;
+  }
+
+  .member-stats {
+    gap: 7px;
+    font-size: 9px;
+  }
+
+  .follow-btn {
+    min-width: 72px;
+    padding: 9px 8px;
+    font-size: 10px;
+  }
+
+  .logo {
+    font-size: 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div>
+    <div class="logo">TYTANVERSE</div>
+    <div class="tagline">CONNECT · SHARE · GROW</div>
+  </div>
+
+  <a class="home" href="dashboard.html">
+    ← HOME
+  </a>
+
+</header>
+
+<main>
+
+  <section class="hero">
+
+    <h1>Discover Members</h1>
+
+    <p>
+      Find people, explore profiles and grow your community.
+    </p>
+
+    <div class="member-summary">
+      <span class="summary-dot"></span>
+      <span id="memberCount">Loading community...</span>
+    </div>
+
+  </section>
+
+  <div class="search-box">
+
+    <span class="search-icon">⌕</span>
+
+    <input
+      type="search"
+      id="searchMembers"
+      placeholder="Search members by username..."
+      autocomplete="off"
+    >
+
+  </div>
+
+  <div id="membersList">
+
+    <div class="loading-state">
+      Loading your community...
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  TYTANVERSE · YOUR COMMUNITY, YOUR SPACE
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+// GLOBAL DATA
+
+let allMembers = [];
+let currentUserId = null;
+
+let followedMemberIds = [];
+
+let followerCounts = {};
+let followingCounts = {};
+
+
+// ELEMENTS
+
+const membersList = document.getElementById("membersList");
+const searchInput = document.getElementById("searchMembers");
+const memberCount = document.getElementById("memberCount");
+
+
+// SHOW EMPTY OR ERROR MESSAGE
+
+function showMessage(title, description, isError = false) {
+
+  membersList.innerHTML = "";
+
+  const container = document.createElement("div");
+
+  container.className = isError
+    ? "error-state"
+    : "empty-state";
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = description;
+
+  container.appendChild(heading);
+  container.appendChild(paragraph);
+
+  membersList.appendChild(container);
+}
+
+
+// LOAD MEMBERS
+
+async function loadMembers() {
+
+  membersList.innerHTML =
+    '<div class="loading-state">Loading your community...</div>';
+
+  try {
+
+    const {
+      data: { user },
+      error: authError
+    } = await supabaseClient.auth.getUser();
+
+    if (authError || !user) {
+
+      memberCount.textContent = "Login required";
+
+      showMessage(
+        "Please log in",
+        "Log in to discover and connect with other members."
+      );
+
+      return;
+    }
+
+    currentUserId = user.id;
+
+
+    // LOAD FOLLOWING RECORDS
+
+    const {
+      data: follows,
+      error: followError
+    } = await supabaseClient
+      .from("follows")
+      .select("following_id")
+      .eq("follower_id", currentUserId);
+
+    if (followError) {
+      throw followError;
+    }
+
+    followedMemberIds = (follows || []).map(
+      item => item.following_id
+    );
+
+
+    // LOAD MEMBER PROFILES
+
+    const {
+      data: profiles,
+      error: profileError
+    } = await supabaseClient
+      .from("profiles")
+      .select("id, username, bio, avatar_url")
+      .neq("id", currentUserId)
+      .order("username");
+
+    if (profileError) {
+      throw profileError;
+    }
+
+    allMembers = profiles || [];
+
+
+    // LOAD FOLLOW COUNTS
+
+    const {
+      data: allFollows,
+      error: countsError
+    } = await supabaseClient
+      .from("follows")
+      .select("follower_id, following_id");
+
+    if (countsError) {
+      throw countsError;
+    }
+
+    followerCounts = {};
+    followingCounts = {};
+
+    (allFollows || []).forEach(follow => {
+
+      followerCounts[follow.following_id] =
+        (followerCounts[follow.following_id] || 0) + 1;
+
+      followingCounts[follow.follower_id] =
+        (followingCounts[follow.follower_id] || 0) + 1;
+
+    });
+
+
+    // LOAD PRIVATE AVATARS
+
+    await Promise.all(
+      allMembers.map(async member => {
+
+        if (!member.avatar_url) return;
+
+        const {
+          data: signedData,
+          error: signedError
+        } = await supabaseClient.storage
+          .from("avatars")
+          .createSignedUrl(member.avatar_url, 604800);
+
+        if (signedError) {
+          console.log(
+            "AVATAR ERROR:",
+            member.username,
+            signedError.message
+          );
+
+          return;
+        }
+
+        member.signedAvatarUrl = signedData.signedUrl;
+
+      })
+    );
+
+
+    memberCount.textContent =
+      allMembers.length + " community members";
+
+    displayMembers(allMembers);
+
+  } catch (error) {
+
+    console.error("MEMBERS LOAD ERROR:", error);
+
+    memberCount.textContent = "Unable to load community";
+
+    showMessage(
+      "Something went wrong",
+      error.message,
+      true
+    );
+
+  }
+
+}
+
+
+// DISPLAY MEMBERS
+
+function displayMembers(members) {
+
+  membersList.innerHTML = "";
+
+  if (!members || members.length === 0) {
+
+    showMessage(
+      "No members found",
+      "Try another username or check back later."
+    );
+
+    return;
+  }
+
+
+  members.forEach(member => {
+
+    const card = document.createElement("div");
+    card.className = "member-card";
+card.style.cursor = "pointer";
+
+card.addEventListener("click", function() {
+  openMemberProfile(member.id);
+});
+
+    // AVATAR
+
+    const avatar = document.createElement("div");
+    avatar.className = "member-avatar";
+
+    avatar.textContent = "👤";
+
+    if (member.signedAvatarUrl) {
+
+      const img = document.createElement("img");
+
+      img.src = member.signedAvatarUrl;
+      img.alt = "Profile picture";
+
+      img.onerror = function() {
+        avatar.textContent = "👤";
+      };
+
+      avatar.textContent = "";
+      avatar.appendChild(img);
+
+    }
+
+    avatar.addEventListener("click", function() {
+      openMemberProfile(member.id);
+    });
+
+
+    // MEMBER INFORMATION
+
+    const info = document.createElement("div");
+    info.className = "member-info";
+
+    const name = document.createElement("h3");
+
+    name.className = "member-name";
+
+    name.textContent =
+      member.username || "TYTANVERSE Member";
+
+    name.addEventListener("click", function() {
+      openMemberProfile(member.id);
+    });
+
+
+    const bio = document.createElement("p");
+
+    bio.className = "member-bio";
+
+    bio.textContent =
+      member.bio || "Exploring the TYTANVERSE community.";
+
+
+    // FOLLOWER AND FOLLOWING COUNTS
+
+    const stats = document.createElement("div");
+
+    stats.className = "member-stats";
+
+    const followers = document.createElement("span");
+
+    followers.textContent =
+      "👥 " + (followerCounts[member.id] || 0) + " followers";
+
+    const following = document.createElement("span");
+
+    following.textContent =
+      "Following " + (followingCounts[member.id] || 0);
+
+
+    stats.appendChild(followers);
+    stats.appendChild(following);
+
+
+    // FOLLOW BUTTON
+
+    const button = document.createElement("button");
+
+    button.className = "follow-btn";
+
+    const isFollowing =
+      followedMemberIds.includes(member.id);
+
+    button.textContent =
+      isFollowing ? "Following" : "Follow";
+
+    if (isFollowing) {
+      button.classList.add("following");
+    }
+
+    button.addEventListener("click", function(event) {
+  event.stopPropagation();
+  toggleFollow(member.id, button);
+});
+
+
+    // BUILD CARD
+
+    info.appendChild(name);
+    info.appendChild(bio);
+    info.appendChild(stats);
+
+    card.appendChild(avatar);
+    card.appendChild(info);
+    card.appendChild(button);
+
+    membersList.appendChild(card);
+
+  });
+
+}
+
+
+// RECORD PROFILE SEARCH
+
+async function recordProfileSearch(memberId) {
+
+  const searchTerm = searchInput.value.trim();
+
+  // Only count visits originating from a member search
+  if (!searchTerm || !currentUserId) return;
+
+  try {
+
+    const { error } = await supabaseClient
+      .from("profile_search_history")
+      .upsert(
+        {
+          searcher_id: currentUserId,
+          searched_user_id: memberId
+        },
+        {
+          onConflict: "searcher_id,searched_user_id,searched_date",
+          ignoreDuplicates: true
+        }
+      );
+
+    if (error) {
+      console.error("PROFILE SEARCH TRACKING:", error);
+    }
+
+  } catch (error) {
+    console.error("SEARCH TRACKING ERROR:", error);
+  }
+
+}
+
+
+// OPEN MEMBER PROFILE
+
+async function openMemberProfile(memberId) {
+
+  await recordProfileSearch(memberId);
+
+  const profileUrl = new URL(
+    "member-profile.html",
+    window.location.href
+  );
+
+  profileUrl.searchParams.set("id", memberId);
+
+  window.location.assign(profileUrl.href);
+
+  }
+
+// FOLLOW / UNFOLLOW
+
+async function toggleFollow(targetUserId, button) {
+
+  const isFollowing =
+    followedMemberIds.includes(targetUserId);
+
+  button.disabled = true;
+
+  button.textContent = isFollowing
+    ? "Updating..."
+    : "Following...";
+
+  try {
+
+    if (isFollowing) {
+
+      // UNFOLLOW
+
+      const { error } = await supabaseClient
+        .from("follows")
+        .delete()
+        .eq("follower_id", currentUserId)
+        .eq("following_id", targetUserId);
+
+      if (error) {
+        throw error;
+      }
+
+      followedMemberIds =
+        followedMemberIds.filter(
+          id => id !== targetUserId
+        );
+
+      followerCounts[targetUserId] = Math.max(
+        0,
+        (followerCounts[targetUserId] || 0) - 1
+      );
+
+    } else {
+
+      // FOLLOW
+
+      const { error } = await supabaseClient
+        .from("follows")
+        .insert({
+          follower_id: currentUserId,
+          following_id: targetUserId
+        });
+
+      if (error) {
+        throw error;
+      }
+
+      followedMemberIds.push(targetUserId);
+
+      followerCounts[targetUserId] =
+        (followerCounts[targetUserId] || 0) + 1;
+
+    }
+
+
+    // REFRESH CURRENT SEARCH RESULTS
+
+    filterMembers();
+
+  } catch (error) {
+
+    console.error("FOLLOW ERROR:", error);
+
+    button.disabled = false;
+
+    button.textContent = isFollowing
+      ? "Following"
+      : "Follow";
+
+    if (isFollowing) {
+      button.classList.add("following");
+    }
+
+    showMessage(
+      "Follow update failed",
+      error.message,
+      true
+    );
+
+    return;
+
+  }
+
+}
+
+
+// SEARCH MEMBERS
+
+function filterMembers() {
+
+  const search =
+    searchInput.value.toLowerCase().trim();
+
+  const filtered = allMembers.filter(member => {
+
+    const username =
+      (member.username || "").toLowerCase();
+
+    return username.includes(search);
+
+  });
+
+  memberCount.textContent =
+    filtered.length + " members found";
+
+  displayMembers(filtered);
+
+}
+
+searchInput.addEventListener("input", filterMembers);
+
+
+// START
+
+loadMembers();
+
+</script>
+
+</body>
+</html>

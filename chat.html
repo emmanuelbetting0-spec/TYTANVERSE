@@ -1,0 +1,682 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090f">
+<title>TYTANVERSE WhatsApp Chat</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#08090f;
+  --panel:#11131d;
+  --purple:#a855f7;
+  --red:#ff3158;
+  --green:#25d366;
+  --text:#f5f3fa;
+  --muted:#9293a5;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 15px;
+  padding-top:max(12px,env(safe-area-inset-top));
+  background:#0d0e17;
+  border-bottom:1px solid #292638;
+}
+
+.back{
+  width:39px;
+  height:39px;
+  border:1px solid #393044;
+  border-radius:12px;
+  background:#171522;
+  color:white;
+  font-size:23px;
+}
+
+.avatar{
+  width:42px;
+  height:42px;
+  flex-shrink:0;
+  border-radius:50%;
+  background:#292039;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  color:#d8b5ff;
+  font-size:19px;
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.header-info{flex:1;min-width:0}
+
+.header-info strong{
+  display:block;
+  font-size:14px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.header-info small{
+  display:block;
+  color:var(--green);
+  font-size:10px;
+  margin-top:5px;
+  letter-spacing:1px;
+}
+
+main{
+  padding:85px 13px 100px;
+  max-width:700px;
+  margin:auto;
+  min-height:100vh;
+}
+
+#messages{
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+
+.message{
+  max-width:82%;
+  padding:11px 13px 8px;
+  border-radius:14px;
+  font-size:13px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.message.mine{
+  align-self:flex-end;
+  background:linear-gradient(135deg,#62339a,#852c67);
+  border-bottom-right-radius:4px;
+}
+
+.message.theirs{
+  align-self:flex-start;
+  background:#191a27;
+  border:1px solid #302b40;
+  border-bottom-left-radius:4px;
+}
+
+.message-time{
+  display:block;
+  margin-top:5px;
+  text-align:right;
+  font-size:9px;
+  color:#d0c4df;
+}
+
+.empty{
+  text-align:center;
+  padding:55px 15px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+
+.composer{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:5;
+  padding:11px 12px;
+  padding-bottom:max(11px,env(safe-area-inset-bottom));
+  background:#0d0e17;
+  border-top:1px solid #292638;
+}
+
+.composer-inner{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  max-width:700px;
+  margin:auto;
+}
+
+#messageInput{
+  flex:1;
+  min-width:0;
+  padding:14px;
+  border:1px solid #363044;
+  border-radius:24px;
+  background:#171522;
+  color:white;
+  font-size:13px;
+  outline:none;
+}
+
+#messageInput:focus{border-color:var(--purple)}
+
+#sendButton{
+  width:47px;
+  height:47px;
+  flex-shrink:0;
+  border:0;
+  border-radius:50%;
+  background:linear-gradient(135deg,#a855f7,#ff3158);
+  color:white;
+  font-size:19px;
+  font-weight:bold;
+}
+
+#sendButton:disabled{opacity:.5}
+
+#status{
+  text-align:center;
+  color:var(--muted);
+  padding:25px 10px;
+  font-size:12px;
+}
+/* TYTANVERSE REPLY QUOTE */
+.reply-preview{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 14px;
+  margin-bottom:9px;
+  border-left:3px solid #a855f7;
+  border-radius:10px;
+  background:rgba(168,85,247,.12);
+}
+
+.reply-preview-content{
+  min-width:0;
+  flex:1;
+}
+
+.reply-preview-content strong{
+  display:block;
+  color:#c084fc;
+  font-size:12px;
+  margin-bottom:4px;
+}
+
+#replyPreviewText{
+  color:#eee;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.reply-preview button{
+  border:0;
+  background:transparent;
+  color:#ff5475;
+  font-size:19px;
+  padding:5px;
+}
+
+.reply-quote{
+  padding:8px 10px;
+  margin-bottom:8px;
+  border-left:3px solid #a855f7;
+  border-radius:7px;
+  background:rgba(168,85,247,.15);
+  color:#d8b4fe;
+  font-size:12px;
+  overflow-wrap:anywhere;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <button class="back" onclick="location.href='whatsapp.html'">‹</button>
+
+  <div class="avatar" id="contactAvatar">◎</div>
+
+  <div class="header-info">
+    <strong id="contactName">Loading contact...</strong>
+    <small>TYTANVERSE WHATSAPP</small>
+  </div>
+</header>
+
+<main>
+  <div id="status">Loading conversation...</div>
+  <div id="messages"></div>
+</main>
+
+<div class="composer">
+
+  <div id="replyPreview" class="reply-preview" hidden>
+    <div class="reply-preview-content">
+      <strong>Replying to message</strong>
+      <div id="replyPreviewText"></div>
+    </div>
+
+    <button type="button" onclick="cancelReply()">✕</button>
+  </div>
+
+  <div class="composer-inner">
+    <input
+      id="messageInput"
+      type="text"
+      maxlength="4000"
+      placeholder="Message..."
+      autocomplete="off"
+    >
+
+    <button id="sendButton" onclick="sendMessage()">➤</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+const db = window.supabaseClient;
+
+const params = new URLSearchParams(location.search);
+const conversationId = params.get("conversation");
+const otherUserId = params.get("user");
+
+let currentUserId = null;
+let channel = null;
+let loadingMessages = false;
+async function markIncomingMessagesRead(){
+  const {error} = await db.rpc("mark_whatsapp_messages_read", {
+    target_conversation_id: conversationId
+  });
+
+  if(error){
+    console.error("Could not mark messages as read:", error);
+  }
+}
+function showStatus(message){
+  document.getElementById("status").textContent = message;
+}
+
+function formatTime(date){
+  return new Date(date).toLocaleTimeString([],{
+    hour:"2-digit",
+    minute:"2-digit"
+  });
+}
+
+function renderMessage(message){
+
+  const container = document.getElementById("messages");
+
+  if(document.getElementById("message-" + message.id)){
+    return;
+  }
+
+  const bubble = document.createElement("div");
+
+  bubble.className =
+    "message " +
+    (message.sender_id === currentUserId ? "mine" : "theirs");
+
+  bubble.id = "message-" + message.id;
+
+  // Display the original message being replied to
+  if(message.reply_to_message_id){
+
+    const replyQuote = document.createElement("div");
+    replyQuote.className = "reply-quote";
+    replyQuote.textContent = "Loading replied message...";
+
+    bubble.appendChild(replyQuote);
+
+    db
+      .from("whatsapp_messages")
+      .select("content")
+      .eq("id", message.reply_to_message_id)
+      .maybeSingle()
+      .then(({data,error}) => {
+
+        if(error || !data){
+          replyQuote.textContent = "Original message unavailable";
+        }else{
+          replyQuote.textContent = data.content;
+        }
+
+      });
+  }
+
+  const content = document.createElement("div");
+  content.textContent = message.content;
+
+  const time = document.createElement("span");
+  time.className = "message-time";
+  time.textContent = formatTime(message.created_at);
+
+  bubble.appendChild(content);
+  bubble.appendChild(time);
+
+  // Long-press to reply
+  let pressTimer;
+
+  bubble.addEventListener("touchstart", () => {
+    pressTimer = setTimeout(() => {
+      startReply(message);
+    }, 550);
+  });
+
+  bubble.addEventListener("touchend", () => {
+    clearTimeout(pressTimer);
+  });
+
+  bubble.addEventListener("touchmove", () => {
+    clearTimeout(pressTimer);
+  });
+
+  bubble.addEventListener("contextmenu", event => {
+    event.preventDefault();
+    startReply(message);
+  });
+
+  container.appendChild(bubble);
+
+  window.scrollTo({
+    top:document.body.scrollHeight,
+    behavior:"smooth"
+  });
+      }async function loadContact(){
+
+  const {data,error} = await db
+    .from("profiles")
+    .select("username,avatar_url")
+    .eq("id",otherUserId)
+    .maybeSingle();
+
+  if(error) throw error;
+
+  if(!data){
+    throw new Error("Contact profile not found.");
+  }
+
+  document.getElementById("contactName").textContent =
+    data.username || "TYTANVERSE member";
+
+  const avatar = document.getElementById("contactAvatar");
+  avatar.innerHTML = "◎";
+
+  if(data.avatar_url){
+
+    const {data: imageData,error:imageError} =
+      await db.storage
+        .from("avatars")
+        .createSignedUrl(data.avatar_url,3600);
+
+    if(imageError){
+      console.error("Avatar loading error:",imageError);
+      return;
+    }
+
+    const img = document.createElement("img");
+    img.src = imageData.signedUrl;
+    img.alt = "";
+
+    img.onerror = () => {
+      avatar.innerHTML = "◎";
+    };
+
+    avatar.innerHTML = "";
+    avatar.appendChild(img);
+  }
+      }
+let replyingToMessage = null;
+
+function startReply(message){
+
+  replyingToMessage = message;
+
+  const preview = document.getElementById("replyPreview");
+  const previewText = document.getElementById("replyPreviewText");
+
+  previewText.textContent = message.content;
+  preview.hidden = false;
+
+  document.getElementById("messageInput").focus();
+}
+
+function cancelReply(){
+
+  replyingToMessage = null;
+
+  document.getElementById("replyPreview").hidden = true;
+  document.getElementById("replyPreviewText").textContent = "";
+}
+async function loadMessages(){
+
+  if(loadingMessages) return;
+
+  loadingMessages = true;
+
+  try{
+
+    const {data,error} = await db
+      .from("whatsapp_messages")
+ .select(`
+  id,
+  conversation_id,
+  sender_id,
+  content,
+  created_at,
+  reply_to_message_id
+`)
+      .eq("conversation_id",conversationId)
+      .order("created_at",{ascending:true});
+
+    if(error) throw error;
+
+    const container = document.getElementById("messages");
+    container.innerHTML = "";
+
+    if(!data || data.length === 0){
+
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent =
+        "Your private conversation starts here. Send your first message!";
+
+      container.appendChild(empty);
+
+    }else{
+
+      data.forEach(renderMessage);
+
+    }
+     await markIncomingMessagesRead();
+    document.getElementById("status").hidden = true;
+
+  }finally{
+
+    loadingMessages = false;
+
+  }
+}
+
+async function sendMessage(){
+
+  const input = document.getElementById("messageInput");
+  const button = document.getElementById("sendButton");
+
+  const content = input.value.trim();
+
+  if(!content) return;
+
+  if(content.length > 4000){
+    showStatus("Your message is too long.");
+    return;
+  }
+
+  button.disabled = true;
+
+  try{
+
+    const messageData = {
+      conversation_id:conversationId,
+      sender_id:currentUserId,
+      content:content,
+      reply_to_message_id: replyingToMessage
+        ? replyingToMessage.id
+        : null
+    };
+
+    const {data,error} = await db
+      .from("whatsapp_messages")
+      .insert(messageData)
+      .select()
+      .single();
+
+    if(error) throw error;
+
+    input.value = "";
+
+    cancelReply();
+
+    const empty = document.querySelector(".empty");
+    if(empty) empty.remove();
+
+    renderMessage(data);
+
+    await db
+      .from("whatsapp_conversations")
+      .update({updated_at:new Date().toISOString()})
+      .eq("id",conversationId);
+
+  }catch(error){
+
+    console.error("Send message error:",error);
+    showStatus("Message could not be sent. Please try again.");
+
+  }finally{
+
+    button.disabled = false;
+    input.focus();
+
+  }
+      }
+function subscribeToMessages(){
+
+  channel = db
+    .channel("whatsapp-chat-" + conversationId)
+
+    .on(
+      "postgres_changes",
+      {
+        event:"INSERT",
+        schema:"public",
+        table:"whatsapp_messages",
+        filter:"conversation_id=eq." + conversationId
+      },
+      async payload => {
+
+        const empty = document.querySelector(".empty");
+        if(empty) empty.remove();
+
+        renderMessage(payload.new);
+
+        // Automatically mark incoming messages as read
+        if(payload.new.sender_id !== currentUserId){
+          await markIncomingMessagesRead();
+        }
+
+      }
+    )
+
+    .subscribe();
+}
+
+async function initializeChat(){
+
+  try{
+
+    if(!conversationId || !otherUserId){
+      throw new Error("Invalid conversation link.");
+    }
+
+    const {data:{session},error} = await db.auth.getSession();
+
+    if(error) throw error;
+
+    if(!session){
+      showStatus("Please sign in first.");
+      return;
+    }
+
+    currentUserId = session.user.id;
+
+    if(currentUserId === otherUserId){
+      throw new Error("You cannot chat with yourself.");
+    }
+
+    // Verify that the signed-in user belongs to this conversation.
+    const {data:conversation,error:conversationError} = await db
+      .from("whatsapp_conversations")
+      .select("id,user_one,user_two")
+      .eq("id",conversationId)
+      .maybeSingle();
+
+    if(conversationError) throw conversationError;
+
+    if(!conversation ||
+       ![conversation.user_one,conversation.user_two].includes(currentUserId) ||
+       ![conversation.user_one,conversation.user_two].includes(otherUserId)){
+      throw new Error("You do not have access to this conversation.");
+    }
+
+    await loadContact();
+    await loadMessages();
+
+    subscribeToMessages();
+
+  }catch(error){
+
+    console.error("Chat initialization error:",error);
+    showStatus(error.message || "Unable to open this conversation.");
+
+  }
+}
+
+document.getElementById("messageInput").addEventListener(
+  "keydown",
+  event => {
+    if(event.key === "Enter"){
+      sendMessage();
+    }
+  }
+);
+
+initializeChat();
+
+window.addEventListener("beforeunload",()=>{
+  if(channel) db.removeChannel(channel);
+});
+</script>
+
+</body>
+</html>

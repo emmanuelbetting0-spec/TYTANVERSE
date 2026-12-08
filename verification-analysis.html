@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090f">
+<title>TYTANVERSE | Verification Analysis</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+  --bg:#08090f;
+  --panel:#11121c;
+  --purple:#a855f7;
+  --light:#c084fc;
+  --red:#ff3158;
+  --text:#f5f3ff;
+  --muted:#9694a8;
+  --border:rgba(168,85,247,.22);
+}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header{
+  max-width:900px;
+  margin:auto;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+}
+
+.logo{
+  color:var(--light);
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.subtitle{
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:2px;
+  margin-top:5px;
+}
+
+.back{
+  color:#e9d5ff;
+  text-decoration:none;
+  border:1px solid var(--border);
+  background:var(--panel);
+  border-radius:9px;
+  padding:10px 13px;
+  font-size:12px;
+}
+
+main{
+  max-width:850px;
+  padding:22px 15px 45px;
+  margin:auto;
+}
+
+h1{
+  font-size:24px;
+  margin:8px 0;
+}
+
+.intro{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+}
+
+.admin-status{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:#c4f1d0;
+  font-size:11px;
+  margin:20px 0;
+}
+
+.status-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#22c55e;
+  box-shadow:0 0 10px #22c55e;
+}
+
+.summary{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:20px 0;
+}
+
+.stat{
+  padding:17px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+}
+
+.stat-label{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.stat-value{
+  color:var(--light);
+  font-size:25px;
+  font-weight:bold;
+  margin-top:9px;
+}
+
+.section-title{
+  font-size:16px;
+  margin:28px 0 13px;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+}
+
+.panel-head{
+  padding:15px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.panel-head strong{
+  font-size:13px;
+}
+
+.refresh{
+  background:#241535;
+  border:1px solid var(--purple);
+  color:var(--light);
+  border-radius:8px;
+  padding:9px 12px;
+  font-size:11px;
+  font-weight:bold;
+}
+
+.table-wrap{
+  overflow-x:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:530px;
+  font-size:12px;
+}
+
+th,td{
+  padding:14px 12px;
+  text-align:left;
+  border-bottom:1px solid rgba(168,85,247,.12);
+}
+
+th{
+  color:var(--muted);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+td{
+  color:#e9d5ff;
+}
+
+.rank{
+  color:var(--light);
+  font-weight:bold;
+}
+
+.member{
+  font-weight:bold;
+}
+
+.number{
+  font-variant-numeric:tabular-nums;
+}
+
+.loading,.empty,.error{
+  padding:25px 15px;
+  text-align:center;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.loading{color:var(--light)}
+.empty{color:var(--muted)}
+.error{color:#ffc2cf}
+
+.note{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+  margin-top:16px;
+}
+
+footer{
+  text-align:center;
+  color:#666477;
+  padding:25px 10px;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+@media(max-width:420px){
+  main{padding:18px 11px 35px}
+  .stat{padding:14px}
+  .stat-value{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <div class="logo">TYTANVERSE</div>
+    <div class="subtitle">VERIFICATION INTELLIGENCE</div>
+  </div>
+  <a href="dashboard.html" class="back">← HOME</a>
+</header>
+
+<main>
+
+  <h1>Verification Analysis</h1>
+
+  <p class="intro">
+    Discover which members are attracting attention
+    and identify accounts for verification review.
+  </p>
+
+  <div class="admin-status">
+    <span class="status-dot"></span>
+    ADMINISTRATOR ANALYSIS
+  </div>
+
+  <div class="summary">
+
+    <div class="stat">
+      <div class="stat-label">MEMBERS WITH SEARCHES</div>
+      <div class="stat-value" id="memberTotal">—</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">TOTAL SEARCHES · 30 DAYS</div>
+      <div class="stat-value" id="searchTotal">—</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">UNIQUE SEARCHERS</div>
+      <div class="stat-value" id="uniqueTotal">—</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">SEARCHES · LAST 7 DAYS</div>
+      <div class="stat-value" id="weeklyTotal">—</div>
+    </div>
+
+  </div>
+
+  <h2 class="section-title">Most Searched Members</h2>
+
+  <div class="panel">
+
+    <div class="panel-head">
+      <strong>POPULARITY RANKINGS</strong>
+      <button class="refresh" id="refreshBtn">
+        REFRESH
+      </button>
+    </div>
+
+    <div id="rankings">
+      <div class="loading">Loading analysis...</div>
+    </div>
+
+  </div>
+
+  <p class="note">
+    Rankings are based on recorded profile searches during the
+    last 30 days. Popularity is only one signal for verification.
+    It does not automatically grant a verification badge.
+  </p>
+
+</main>
+
+<footer>
+  TYTANVERSE · ADMINISTRATOR PANEL
+</footer>
+
+<script>
+const rankings = document.getElementById("rankings");
+
+function setStat(id,value){
+  document.getElementById(id).textContent =
+    Number(value || 0).toLocaleString();
+}
+
+async function loadAnalysis(){
+
+  rankings.innerHTML =
+    '<div class="loading">Analysing member popularity...</div>';
+
+  try{
+
+    const {
+      data,
+      error
+    } = await supabaseClient.rpc(
+      "get_verification_popularity"
+    );
+
+    if(error) throw error;
+
+    const members = data || [];
+
+    const totalSearches = members.reduce(
+      (sum,m)=>sum+Number(m.total_searches || 0),0
+    );
+
+    const totalUnique = members.reduce(
+      (sum,m)=>sum+Number(m.unique_searchers || 0),0
+    );
+
+    const weeklySearches = members.reduce(
+      (sum,m)=>sum+Number(m.searches_last_7_days || 0),0
+    );
+
+    setStat("memberTotal",members.length);
+    setStat("searchTotal",totalSearches);
+    setStat("uniqueTotal",totalUnique);
+    setStat("weeklyTotal",weeklySearches);
+
+    if(members.length===0){
+
+      rankings.innerHTML =
+        '<div class="empty">No profile searches have been recorded yet. New searches will appear here as members discover and open profiles.</div>';
+
+      return;
+    }
+
+    const table = document.createElement("table");
+
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Username</th>
+          <th>Searches</th>
+          <th>People</th>
+          <th>7 Days</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    `;
+
+    const tbody = table.querySelector("tbody");
+
+    members.forEach((member,index)=>{
+
+      const tr = document.createElement("tr");
+
+      const values = [
+        "#" + (index+1),
+        member.username || "Unknown member",
+        Number(member.total_searches || 0).toLocaleString(),
+        Number(member.unique_searchers || 0).toLocaleString(),
+        Number(member.searches_last_7_days || 0).toLocaleString()
+      ];
+
+      values.forEach((value,i)=>{
+
+        const td = document.createElement("td");
+        td.textContent = value;
+
+        if(i===0) td.className="rank";
+        if(i===1) td.className="member";
+        if(i>=2) td.className="number";
+
+        tr.appendChild(td);
+
+      });
+
+      tbody.appendChild(tr);
+
+    });
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-wrap";
+    wrapper.appendChild(table);
+
+    rankings.innerHTML="";
+    rankings.appendChild(wrapper);
+
+  }catch(error){
+
+    console.error("VERIFICATION ANALYSIS:",error);
+
+    setStat("memberTotal",0);
+    setStat("searchTotal",0);
+    setStat("uniqueTotal",0);
+    setStat("weeklyTotal",0);
+
+    rankings.innerHTML="";
+
+    const message = document.createElement("div");
+    message.className="error";
+    message.textContent =
+      error.message || "Unable to load verification analysis.";
+
+    rankings.appendChild(message);
+
+  }
+}
+
+document.getElementById("refreshBtn")
+.addEventListener("click",loadAnalysis);
+
+loadAnalysis();
+</script>
+
+</body>
+</html>

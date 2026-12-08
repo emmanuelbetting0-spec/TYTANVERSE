@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYTANVERSE | Create Account</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --background: #08090f;
+  --panel: #11121c;
+  --purple: #a855f7;
+  --purple-light: #c084fc;
+  --text: #f5f3ff;
+  --muted: #9694a8;
+  --border: rgba(168,85,247,0.22);
+}
+
+body {
+  min-height: 100vh;
+  padding: 25px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  width: 100%;
+  max-width: 430px;
+  padding: 30px 25px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  box-shadow: 0 12px 45px rgba(0,0,0,0.3);
+}
+
+.logo {
+  text-align: center;
+  color: var(--purple-light);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  margin-bottom: 30px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 25px;
+  letter-spacing: -0.5px;
+  margin-bottom: 9px;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 26px;
+}
+
+label {
+  display: block;
+  color: #d7c8f2;
+  font-size: 13px;
+  margin: 17px 0 8px;
+}
+
+input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #302a40;
+  border-radius: 10px;
+  background: #090a12;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+}
+
+input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(168,85,247,0.09);
+}
+
+input::placeholder {
+  color: #686579;
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 49px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--purple-light);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.toggle-password:active {
+  background: rgba(168,85,247,0.12);
+}
+
+.phone-note {
+  margin-top: 9px;
+  padding: 10px 11px;
+  border: 1px solid rgba(168,85,247,0.16);
+  border-radius: 9px;
+  background: rgba(168,85,247,0.055);
+  color: #aaa2bd;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.phone-note strong {
+  display: block;
+  color: var(--purple-light);
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 25px;
+  background: var(--purple);
+  border: 1px solid var(--purple);
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.submit-button:active {
+  transform: scale(0.98);
+  background: #9333ea;
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.status {
+  display: none;
+  padding: 12px;
+  margin-top: 16px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.status.success {
+  display: block;
+  color: #c4f5d4;
+  background: rgba(34,197,94,0.09);
+  border: 1px solid rgba(34,197,94,0.22);
+}
+
+.status.error {
+  display: block;
+  color: #ffc2cf;
+  background: rgba(239,68,68,0.09);
+  border: 1px solid rgba(239,68,68,0.22);
+}
+
+.login {
+  text-align: center;
+  margin-top: 23px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+a {
+  color: var(--purple-light);
+  text-decoration: none;
+}
+
+a:hover {
+  color: white;
+}
+
+.notice {
+  text-align: center;
+  color: #747186;
+  font-size: 11px;
+  margin-top: 22px;
+  line-height: 1.7;
+}
+
+@media (max-width: 380px) {
+  .container {
+    padding: 25px 18px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">TYTANVERSE</div>
+
+  <h1>Join the revolution.</h1>
+
+  <p class="subtitle">
+    Your world is waiting.
+    Create your identity.
+  </p>
+
+  <form id="signupForm">
+
+    <label for="username">Username</label>
+    <input
+      type="text"
+      id="username"
+      placeholder="Choose a username"
+      minlength="3"
+      maxlength="30"
+      autocomplete="username"
+      required
+    >
+
+    <label for="email">Email address</label>
+    <input
+      type="email"
+      id="email"
+      placeholder="Enter your email"
+      autocomplete="email"
+      required
+    >
+
+    <label for="phoneNumber">
+      Phone number <span style="color:#888;font-size:11px;">(Optional)</span>
+    </label>
+
+    <input
+      type="tel"
+      id="phoneNumber"
+      placeholder="Example: +255712345678"
+      autocomplete="tel"
+      inputmode="tel"
+    >
+
+    <div class="phone-note">
+      <strong>TYTANVERSE WhatsApp</strong>
+      Add your phone number to activate TYTANVERSE WhatsApp and connect with other users. This is optional and can also be added later in Settings.
+    </div>
+
+    <label for="password">Password</label>
+
+    <div class="password-wrapper">
+      <input
+        type="password"
+        id="password"
+        placeholder="Create a password"
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+
+      <button
+        type="button"
+        class="toggle-password"
+        id="toggleSignupPassword"
+        aria-label="Show password"
+      >👁</button>
+    </div>
+
+    <label for="confirmPassword">Confirm password</label>
+
+    <div class="password-wrapper">
+      <input
+        type="password"
+        id="confirmPassword"
+        placeholder="Enter password again"
+        autocomplete="new-password"
+        required
+      >
+
+      <button
+        type="button"
+        class="toggle-password"
+        id="toggleConfirmPassword"
+        aria-label="Show confirmation password"
+      >👁</button>
+    </div>
+
+    <button
+      type="submit"
+      class="submit-button"
+      id="signupButton"
+    >
+      CREATE MY ACCOUNT
+    </button>
+
+    <div id="signupStatus" class="status"></div>
+
+  </form>
+
+  <p class="login">
+    Already a member?
+    <a href="login.html">Log in</a>
+    <br>
+    <a href="index.html">Back to homepage</a>
+  </p>
+
+  <p class="notice">
+    Welcome to your universe.
+    Your TYTANVERSE journey starts here.
+  </p>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+// ELEMENTS
+
+const signupForm = document.getElementById("signupForm");
+
+const usernameInput = document.getElementById("username");
+const emailInput = document.getElementById("email");
+const phoneNumberInput = document.getElementById("phoneNumber");
+const passwordInput = document.getElementById("password");
+const confirmPasswordInput = document.getElementById("confirmPassword");
+
+const signupButton = document.getElementById("signupButton");
+
+
+// STATUS MESSAGE
+
+function showSignupStatus(message, type) {
+  const status = document.getElementById("signupStatus");
+
+  status.textContent = message;
+  status.className = "status " + type;
+}
+
+
+// PASSWORD VISIBILITY
+
+function setupPasswordToggle(inputId, buttonId) {
+  const input = document.getElementById(inputId);
+  const button = document.getElementById(buttonId);
+
+  button.addEventListener("click", function() {
+
+    if (input.type === "password") {
+      input.type = "text";
+      button.textContent = "🙈";
+      button.setAttribute("aria-label", "Hide password");
+    } else {
+      input.type = "password";
+      button.textContent = "👁";
+      button.setAttribute("aria-label", "Show password");
+    }
+
+  });
+}
+
+setupPasswordToggle("password", "toggleSignupPassword");
+setupPasswordToggle("confirmPassword", "toggleConfirmPassword");
+
+
+// SIGNUP
+
+signupForm.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const username = usernameInput.value.trim();
+  const email = emailInput.value.trim();
+  const phoneNumber = phoneNumberInput.value.trim();
+  const password = passwordInput.value;
+  const confirmPassword = confirmPasswordInput.value;
+
+  const status = document.getElementById("signupStatus");
+
+  status.className = "status";
+  status.textContent = "";
+
+  if (username.length < 3) {
+    showSignupStatus(
+      "Your username must contain at least 3 characters.",
+      "error"
+    );
+    return;
+  }
+
+  if (phoneNumber && !/^\+?[0-9\s()-]{7,20}$/.test(phoneNumber)) {
+    showSignupStatus(
+      "Please enter a valid phone number, including your country code.",
+      "error"
+    );
+    return;
+  }
+
+  if (password.length < 8) {
+    showSignupStatus(
+      "Your password must contain at least 8 characters.",
+      "error"
+    );
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showSignupStatus(
+      "Your passwords do not match. Please try again.",
+      "error"
+    );
+    return;
+  }
+
+  signupButton.disabled = true;
+  signupButton.textContent = "CREATING ACCOUNT...";
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.signUp({
+
+        email: email,
+
+        password: password,
+
+        options: {
+          data: {
+            username: username,
+            phone_number: phoneNumber || null
+          }
+        }
+
+      });
+
+    if (error) {
+      throw error;
+    }
+
+    if (data.session) {
+
+      showSignupStatus(
+        "Your account is ready! Welcome to TYTANVERSE.",
+        "success"
+      );
+
+      signupButton.textContent = "ACCOUNT CREATED";
+
+      window.location.href = "dashboard.html";
+
+      return;
+    }
+
+    showSignupStatus(
+      "Registration successful! Please check your email and confirm your account before logging in.",
+      "success"
+    );
+
+    signupButton.textContent = "REGISTRATION COMPLETE";
+
+  } catch (error) {
+
+    console.error("SIGNUP ERROR:", error);
+
+    showSignupStatus(
+      error.message || "Something went wrong. Please try again.",
+      "error"
+    );
+
+    signupButton.disabled = false;
+    signupButton.textContent = "CREATE MY ACCOUNT";
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
